@@ -1,0 +1,25 @@
+[project]
+name = "bethe-mpc"
+version = "0.1.0"
+description = "Closed-loop Bethe agents: active inference as belief-space KL control"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Dimitrije Marković" }]
+requires-python = ">=3.12"
+dependencies = [
+    "jax>=0.11.2",
+    "numpy>=2.5.3",
+]
+
+[project.urls]
+Repository = "https://github.com/dimarkov/bethe-mpc"
+Blog = "https://di.markov.icu/blog/active-inference-as-mpc-overview/"
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]

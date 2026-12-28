@@ -1,0 +1,16 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments
+.venv/
+
+# Local reference PDFs, private notes, and run logs
+*.pdf
+notes_for_rafael_kaufmann.md
+results/*.log

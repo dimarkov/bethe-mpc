@@ -1,0 +1,239 @@
+{
+ "horizon": 2,
+ "episodes": 4000,
+ "stay_probability": 0.7,
+ "betas": [
+  0.5,
+  1.0,
+  2.0,
+  5.0,
+  10.0,
+  20.0
+ ],
+ "reward": 1.5,
+ "move_cost": 0.1,
+ "variants": {
+  "soft_uniform": [
+   {
+    "cue_first": {
+     "mean": 0.28525,
+     "se": 0.0071402629653118145
+    },
+    "success": {
+     "mean": 0.41275,
+     "se": 0.007785371691710969
+    },
+    "mean_return": 0.029499999999999978,
+    "cue_probability": 0.27025471323621314
+   },
+   {
+    "cue_first": {
+     "mean": 0.34575,
+     "se": 0.007521028908597613
+    },
+    "success": {
+     "mean": 0.49075,
+     "se": 0.00790532940067859
+    },
+    "mean_return": 0.20795,
+    "cue_probability": 0.34075837953683363
+   },
+   {
+    "cue_first": {
+     "mean": 0.605,
+     "se": 0.0077303744846170365
+    },
+    "success": {
+     "mean": 0.69325,
+     "se": 0.007292249556954304
+    },
+    "mean_return": 0.6483750000000001,
+    "cue_probability": 0.6019970140718872
+   },
+   {
+    "cue_first": {
+     "mean": 0.98825,
+     "se": 0.0017040276707188898
+    },
+    "success": {
+     "mean": 0.98925,
+     "se": 0.0016307281176052577
+    },
+    "mean_return": 1.2788500000000003,
+    "cue_probability": 0.9886179036268851
+   },
+   {
+    "cue_first": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000000000000005,
+    "cue_probability": 0.9999885930037746
+   },
+   {
+    "cue_first": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000000000000005,
+    "cue_probability": 0.9999999999872851
+   }
+  ],
+  "soft_sticky": [
+   {
+    "cue_first": {
+     "mean": 0.2575,
+     "se": 0.006914505773916482
+    },
+    "success": {
+     "mean": 0.32225,
+     "se": 0.007390188637445208
+    },
+    "mean_return": -0.018975000000000027,
+    "cue_probability": 0.2563100035607799
+   },
+   {
+    "cue_first": {
+     "mean": 0.284,
+     "se": 0.0071308282953696555
+    },
+    "success": {
+     "mean": 0.3405,
+     "se": 0.007493595665232979
+    },
+    "mean_return": 0.028424999999999975,
+    "cue_probability": 0.285093223961874
+   },
+   {
+    "cue_first": {
+     "mean": 0.43525,
+     "se": 0.007840103709871789
+    },
+    "success": {
+     "mean": 0.4975,
+     "se": 0.007906583713368505
+    },
+    "mean_return": 0.34,
+    "cue_probability": 0.43696456186036214
+   },
+   {
+    "cue_first": {
+     "mean": 0.96975,
+     "se": 0.0027084254220980063
+    },
+    "success": {
+     "mean": 0.97425,
+     "se": 0.0025046562040877325
+    },
+    "mean_return": 1.2533500000000004,
+    "cue_probability": 0.9696788792256308
+   },
+   {
+    "cue_first": {
+     "mean": 0.99975,
+     "se": 0.00025
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000250000000007,
+    "cue_probability": 0.9999650539873554
+   },
+   {
+    "cue_first": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000000000000005,
+    "cue_probability": 0.9999999999483333
+   }
+  ],
+  "hard_sticky": [
+   {
+    "cue_first": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "mean_return": -0.0,
+    "cue_probability": null
+   },
+   {
+    "cue_first": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "mean_return": -0.0,
+    "cue_probability": null
+   },
+   {
+    "cue_first": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000000000000005,
+    "cue_probability": null
+   },
+   {
+    "cue_first": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000000000000005,
+    "cue_probability": null
+   },
+   {
+    "cue_first": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000000000000005,
+    "cue_probability": null
+   },
+   {
+    "cue_first": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "success": {
+     "mean": 1.0,
+     "se": 0.0
+    },
+    "mean_return": 1.3000000000000005,
+    "cue_probability": null
+   }
+  ]
+ }
+}

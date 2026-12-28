@@ -1,0 +1,759 @@
+<title>Bethe Meets KL Control</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column for prose; tables and long equations may use the full page width.
+   Paper tags (K, SI, B) say which paper an equation number belongs to, like a margin reference. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#17202b; --muted:#56637a; --rule:#d3dae3; --accent:#1c57a6;
+  --k:#1c57a6; --si:#8f5600; --b:#17724f; --warn:#a13d2d;
+  --font-body:"STIX Two Text",Georgia,"Times New Roman",serif;
+  --font-head:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --measure:44rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f141b; --surface:#161d27; --ink:#e3e8ef; --muted:#9aa7b8; --rule:#2b3544; --accent:#86b4f4;
+    --k:#86b4f4; --si:#e2b25f; --b:#72cfa7; --warn:#f09a88;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f141b; --surface:#161d27; --ink:#e3e8ef; --muted:#9aa7b8; --rule:#2b3544; --accent:#86b4f4;
+  --k:#86b4f4; --si:#e2b25f; --b:#72cfa7; --warn:#f09a88;
+}
+
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:1.0625rem; line-height:1.62; }
+.page{ max-width:62rem; margin-inline:auto; padding-inline:clamp(16px,4vw,40px); padding-block:2.75rem 4rem; }
+.col{ display:flex; flex-direction:column; gap:0.95rem; }
+.col > *{ max-width:var(--measure); margin:0; min-width:0; }
+.col > .wide{ max-width:none; }
+
+h1,h2,h3{ font-family:var(--font-head); font-weight:600; line-height:1.2; text-wrap:balance; }
+h1{ font-size:clamp(1.9rem,4.6vw,2.6rem); letter-spacing:-0.012em; }
+.col > h2{ font-size:1.42rem; margin-top:2.2rem; padding-top:1.2rem; border-top:1px solid var(--rule); max-width:none; }
+.col > h3{ font-size:1.06rem; margin-top:0.95rem; }
+p{ text-wrap:pretty; }
+a{ color:var(--accent); text-underline-offset:0.16em; }
+a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+strong{ font-weight:600; }
+ul,ol{ padding-left:1.3rem; display:flex; flex-direction:column; gap:0.5rem; }
+code{ font-family:var(--font-mono); font-size:0.86em; }
+
+.kicker{ font-family:var(--font-head); font-size:0.78rem; font-weight:500; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); }
+.lede{ font-size:1.2rem; line-height:1.5; }
+.papers{ list-style:none; padding:0; gap:0.35rem; font-family:var(--font-head); font-size:0.9rem; color:var(--muted); }
+.papers li{ display:grid; grid-template-columns:2.6rem minmax(0,1fr); gap:0.6rem; align-items:baseline; }
+
+.tag{ font-family:var(--font-mono); font-size:0.74em; font-weight:500; padding:0.08em 0.42em; border:1px solid currentColor; border-radius:3px; white-space:nowrap; vertical-align:0.08em; }
+.papers .tag{ font-size:0.78rem; justify-self:start; }
+.tag.k{ color:var(--k); } .tag.si{ color:var(--si); } .tag.b{ color:var(--b); }
+
+.answers{ border:1px solid var(--rule); background:var(--surface); display:grid; }
+.answer{ display:grid; grid-template-columns:8.5rem minmax(0,1fr); gap:0.4rem 1.4rem; padding:1.05rem 1.25rem; border-bottom:1px solid var(--rule); }
+.answer:last-child{ border-bottom:0; }
+.answer h3{ font-size:0.78rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); font-weight:600; margin:0.3rem 0 0; }
+.answer .q{ font-family:var(--font-head); font-weight:600; font-size:1rem; line-height:1.35; }
+.answer .a{ margin-top:0.35rem; }
+.answer p{ margin:0; }
+@media (max-width:640px){ .answer{ grid-template-columns:minmax(0,1fr); } }
+
+.toc{ font-family:var(--font-head); font-size:0.9rem; display:flex; flex-wrap:wrap; gap:0.3rem 1.2rem; }
+
+.eq{ overflow-x:auto; overflow-y:hidden; padding-block:0.15rem; }
+.eqrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0.8rem; align-items:center; }
+.eqrow .tag{ font-size:0.76rem; }
+mjx-container[display="true"]{ margin:0.35em 0 !important; }
+
+.tablewrap{ overflow-x:auto; border:1px solid var(--rule); background:var(--surface); }
+table{ border-collapse:collapse; width:100%; font-family:var(--font-head); font-size:0.9rem; line-height:1.45; font-variant-numeric:tabular-nums; }
+caption{ caption-side:top; text-align:left; padding:0.7rem 0.85rem 0.55rem; font-weight:600; border-bottom:1px solid var(--rule); }
+th,td{ text-align:left; vertical-align:top; padding:0.58rem 0.85rem; border-bottom:1px solid var(--rule); }
+thead th{ font-size:0.76rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--muted); }
+tbody tr:last-child td, tbody tr:last-child th{ border-bottom:0; }
+tbody th{ font-weight:500; }
+.num{ text-align:right; white-space:nowrap; }
+td.works{ color:var(--muted); min-width:13rem; }
+td.setting{ white-space:nowrap; font-weight:500; }
+.minw{ min-width:38rem; }
+
+.note{ font-family:var(--font-head); font-size:0.9rem; color:var(--muted); }
+.flag{ color:var(--warn); font-family:var(--font-head); font-size:0.78rem; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; }
+
+.refs{ list-style:none; padding:0; gap:0.55rem; font-size:0.97rem; }
+.refs li{ display:grid; grid-template-columns:5.4rem minmax(0,1fr); gap:0.8rem; align-items:baseline; }
+.prov{ font-family:var(--font-mono); font-size:0.7rem; color:var(--muted); letter-spacing:0.02em; }
+.prov.ok{ color:var(--b); } .prov.mem{ color:var(--warn); }
+@media (max-width:520px){ .refs li{ grid-template-columns:minmax(0,1fr); gap:0.1rem; } }
+footer{ margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); font-family:var(--font-head); font-size:0.82rem; color:var(--muted); }
+
+/* Charts: text wears the ink tokens; marks wear the series, diverging and ordinal tokens below. */
+:root{
+  --series-1:#2a78d6; --div-pos:#2a78d6; --div-neg:#e34948; --div-mid:#f0efec;
+  --heat-1:#86b6ef; --heat-2:#3987e5; --heat-3:#1c5cab; --heat-4:#0d366b;
+  --heat-ink-1:#0b0b0b; --heat-ink-2:#0b0b0b; --heat-ink-3:#ffffff; --heat-ink-4:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --series-1:#3987e5; --div-pos:#3987e5; --div-neg:#e66767; --div-mid:#383835;
+    --heat-1:#184f95; --heat-2:#256abf; --heat-3:#5598e7; --heat-4:#9ec5f4;
+    --heat-ink-1:#ffffff; --heat-ink-2:#ffffff; --heat-ink-3:#0b0b0b; --heat-ink-4:#0b0b0b;
+  }
+}
+:root[data-theme="dark"]{
+  --series-1:#3987e5; --div-pos:#3987e5; --div-neg:#e66767; --div-mid:#383835;
+  --heat-1:#184f95; --heat-2:#256abf; --heat-3:#5598e7; --heat-4:#9ec5f4;
+  --heat-ink-1:#ffffff; --heat-ink-2:#ffffff; --heat-ink-3:#0b0b0b; --heat-ink-4:#0b0b0b;
+}
+.viz{ border:1px solid var(--rule); background:var(--surface); padding:1rem 1.1rem 1.1rem; display:flex; flex-direction:column; gap:0.8rem; }
+.viz figcaption{ font-family:var(--font-head); font-weight:600; font-size:0.95rem; line-height:1.35; }
+.viz .sub{ font-family:var(--font-head); font-size:0.86rem; color:var(--muted); font-weight:400; display:block; margin-top:0.15rem; }
+.viz svg{ display:block; width:100%; height:auto; font-family:var(--font-head); }
+.viz .plot{ max-width:36rem; }
+.viz text{ fill:var(--ink); font-size:12px; }
+.viz text.axis{ fill:var(--muted); font-variant-numeric:tabular-nums; }
+.viz text.title{ fill:var(--muted); font-size:12px; }
+.viz text.mark{ font-weight:600; paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round; }
+.viz .cell:hover{ stroke:var(--ink); stroke-width:1.5px; }
+.viz .boundary{ stroke:var(--ink); stroke-width:2px; stroke-linecap:round; fill:none; }
+.viz .gridline{ stroke:var(--rule); stroke-width:1px; }
+.viz .flow{ stroke:var(--series-1); stroke-linecap:round; fill:none; opacity:0.9; }
+.viz .hit{ stroke:transparent; stroke-width:18px; fill:none; }
+.viz .hit:hover + .flow, .viz .flow.lift{ opacity:1; }
+.viz .room{ fill:var(--bg); }
+.viz .fog{ fill:var(--muted); opacity:0.28; }
+.viz .place{ fill:none; stroke:var(--ink); stroke-width:1.5px; }
+.scale{ display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap; font-family:var(--font-head); font-size:0.8rem; color:var(--muted); }
+.scale .ramp{ display:flex; gap:2px; }
+.scale .ramp span{ width:1.5rem; height:0.75rem; display:block; }
+.scale .key{ display:inline-flex; align-items:center; gap:0.35rem; }
+.scale .swatch{ width:0.85rem; height:0.85rem; display:inline-block; }
+.panels{ display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1.2rem; max-width:44rem; }
+.panel h4{ margin:0 0 0.4rem; font-family:var(--font-head); font-size:0.86rem; font-weight:600; }
+.panel h4 span{ display:block; font-weight:400; color:var(--muted); }
+table.heat td{ text-align:center; font-weight:600; border-bottom:0; padding:0; }
+table.heat td span{ display:block; margin:1px; padding:0.6rem 0.4rem; }
+table.heat th{ border-bottom:0; }
+table.heat thead th:first-child{ text-align:left; }
+table.heat tbody th{ width:7rem; }
+table.heat thead th{ text-align:center; text-transform:none; letter-spacing:0; font-size:0.82rem; }
+table.heat .lv1{ background:var(--heat-1); color:var(--heat-ink-1); }
+table.heat .lv2{ background:var(--heat-2); color:var(--heat-ink-2); }
+table.heat .lv3{ background:var(--heat-3); color:var(--heat-ink-3); }
+table.heat .lv4{ background:var(--heat-4); color:var(--heat-ink-4); }
+table.heat td span:focus-visible{ outline:2px solid var(--ink); outline-offset:1px; }
+td.dim{ color:var(--muted); }
+details.asTable{ font-family:var(--font-head); font-size:0.86rem; }
+details.asTable summary{ cursor:pointer; color:var(--accent); width:fit-content; }
+details.asTable .tablewrap{ margin-top:0.6rem; }
+.tip{ position:fixed; z-index:10; pointer-events:none; background:var(--ink); color:var(--bg); font-family:var(--font-head); font-size:0.8rem; line-height:1.35; padding:0.45rem 0.6rem; border-radius:4px; max-width:18rem; }
+.tip .tip-head{ font-weight:600; font-size:0.9rem; }
+pre{ font-family:var(--font-mono); font-size:0.82rem; line-height:1.5; background:var(--surface); border:1px solid var(--rule); padding:0.8rem 1rem; overflow-x:auto; }
+</style>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    macros: { KL: '\\operatorname{KL}', E: '\\mathbb{E}', Hent: '\\mathrm{H}', MI: '\\mathrm{I}', dd: '\\mathrm{d}' }
+  },
+  svg: { fontCache: 'global' },
+  options: { enableMenu: false }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js" integrity="sha512-rt6EnxNkuTTgQX2397gLDTao/kZrmdNM4ZO7n89nX6KqOauwSQTGOq3shcd/oGyUc0czxMKBvj+gML8dxX4hAg==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+
+<div class="page">
+<div class="col">
+
+<p class="kicker">Research note · 8 October 2026</p>
+<h1>Bethe Meets KL Control</h1>
+<p class="lede">How Kaufmann's optimal-control reading of active inference relates to sophisticated inference and to the Bethe free energy formulation, and which solvers make the closed-loop version affordable.</p>
+
+<ul class="papers">
+  <li><span class="tag k">K</span><span>Kaufmann (2026), <em>Active Inference is Optimal Control</em>, SSRN 7504418</span></li>
+  <li><span class="tag si">SI</span><span>Friston, Da Costa, Hafner, Hesp &amp; Parr (2021), <em>Sophisticated Inference</em>; equation numbers from arXiv 2006.04120v1</span></li>
+  <li><span class="tag b">B</span><span>Schwöbel, Kiebel &amp; Marković (2018), <em>Active Inference, Belief Propagation, and the Bethe Approximation</em></span></li>
+</ul>
+
+<section class="answers wide" aria-label="Short answers">
+  <div class="answer">
+    <h3>Question 1</h3>
+    <div>
+      <p class="q">Is Kaufmann's discrete controller sophisticated inference without the epistemic term?</p>
+      <p class="a">Yes, under two conditions. The node cost has to be expected cost on hidden states, which the SI paper calls Bayesian risk, and the backup has to be taken at zero temperature. Deleting only the ambiguity term from the risk plus ambiguity form gives a different objective.</p>
+    </div>
+  </div>
+  <div class="answer">
+    <h3>Question 2</h3>
+    <div>
+      <p class="q">Does inference by message passing over paths resolve into MPC with a target distribution?</p>
+      <p class="a">The functional is the same and the controller is different. Predicted plus observed free energy is the relative entropy to a target path measure, so belief propagation over paths, replanned at every step, is MPC against a target distribution. It is the open-loop member of that family and has no dual control, which matches what the Bethe paper observed.</p>
+    </div>
+  </div>
+  <div class="answer">
+    <h3>Question 3</h3>
+    <div>
+      <p class="q">Which MPC and planning methods make the computation cheaper?</p>
+      <p class="a">The largest gains come from structure that the expected-cost objective has and expected free energy lacks: linearity in the belief, backward messages that do not depend on observations, and terminal costs that shorten the closed-loop horizon.</p>
+    </div>
+  </div>
+  <div class="answer">
+    <h3>Experiment</h3>
+    <div>
+      <p class="q">Does epistemic foraging emerge under closed-loop control?</p>
+      <p class="a">Yes, wherever information has a price and a payoff. On the T-maze the closed-loop agent reads the cue in every episode and earns {{TMAZE_CLOSED_RETURN}} nats with no epistemic term in its objective, while the open-loop and state-level agents assign the cue no value. With an unreliable cue it buys readings until another one cannot change its choice or costs more than it is worth. On the grid world of the 2018 paper every planner already reaches the full-information bound, so there is nothing to forage for.</p>
+    </div>
+  </div>
+</section>
+
+<nav class="toc wide" aria-label="Contents">
+  <a href="#notation">Notation</a>
+  <a href="#q1">1. Sophisticated inference</a>
+  <a href="#q2">2. Bethe formulation</a>
+  <a href="#q3">3. Faster solvers</a>
+  <a href="#agent">4. Closed-loop agent</a>
+  <a href="#experiments">5. Experiments</a>
+  <a href="#check">Numerical check</a>
+  <a href="#status">What was checked</a>
+  <a href="#refs">References</a>
+</nav>
+
+<h2 id="notation">Notation</h2>
+<p>The three papers use incompatible symbols. This note uses POMDP notation throughout. Costs are in nats.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead><tr><th>Object</th><th>Here</th><th>Kaufmann</th><th>Sophisticated inference</th><th>Bethe paper</th></tr></thead>
+  <tbody>
+    <tr><th>Hidden state</th><td>\(s_t\)</td><td>\(\eta_t\)</td><td>\(s_\tau\)</td><td>\(h_t\)</td></tr>
+    <tr><th>Observation</th><td>\(o_t\)</td><td>\(s_t\)</td><td>\(o_\tau\)</td><td>\(o_t\)</td></tr>
+    <tr><th>Action</th><td>\(a_t\)</td><td>\(a_t\), drift \(u_t\)</td><td>\(u_\tau\)</td><td>\(u_t\); a policy \(\pi\) is a fixed sequence</td></tr>
+    <tr><th>Belief</th><td>\(b_t(s)=P(s_t\mid o_{\le t},a_{\lt t})\)</td><td>\(\hat\mu_t\)</td><td>\(\mathbf{s}_\tau\)</td><td>\(q(h_t\mid\pi)\)</td></tr>
+    <tr><th>Preference</th><td>cost \(V(s)\) or \(C(o)=-\ln\bar p(o)\)</td><td>\(V(\eta)=-\ln p(\eta)\)</td><td>\(C\)</td><td>\(\bar p(\tilde o)\)</td></tr>
+    <tr><th>Action prior</th><td>\(q(a)\), cost \(c(a)=-\ln q(a)+\text{const}\)</td><td>passive dynamics \(P_0\), cost \(c(a)\)</td><td>habit prior \(E\)</td><td>\(p(\pi)\)</td></tr>
+    <tr><th>Inverse temperature</th><td>\(\beta\)</td><td>\(\beta\)</td><td>fixed at 1</td><td>none</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="q1">1. The discrete controller and sophisticated inference</h2>
+
+<p>Kaufmann's discrete controller minimises expected cost over closed-loop policy trees. At zero temperature this is the Bellman recursion on beliefs, with \(Q^*(b_{T-1},a)=c(a)+\E[V(s_T)\mid b_{T-1},a]\) at the last step:</p>
+
+<div class="eqrow"><div class="eq">\[ Q^*(b_t,a_t) \;=\; c(a_t) + \sum_{o_{t+1}} P(o_{t+1}\mid b_t,a_t)\,\min_{a_{t+1}} Q^*(b_{t+1},a_{t+1}) \]</div><span class="tag k">K 15</span></div>
+
+<p>Sophisticated inference searches the same tree with a different node cost and a different backup. With \(Q(s_{\tau+1})=\sum_s P(s_{\tau+1}\mid s,a_\tau)\,b_\tau(s)\) and \(\sigma(a)\propto e^{-G(b_{\tau+1},a)}\):</p>
+
+<div class="eqrow"><div class="eq">\[ \begin{aligned} G(b_\tau,a_\tau) \;=\;&amp; \underbrace{\KL\big[\,Q(s_{\tau+1})\,\big\|\,P(s_{\tau+1})\big]}_{\text{risk}} \;+\; \underbrace{\E_{Q(s_{\tau+1})}\Hent\big[P(o_{\tau+1}\mid s_{\tau+1})\big]}_{\text{ambiguity}} \\ &amp;+ \sum_{o_{\tau+1}} Q(o_{\tau+1}) \sum_{a_{\tau+1}} \sigma(a_{\tau+1})\,G(b_{\tau+1},a_{\tau+1}) \end{aligned} \]</div><span class="tag si">SI 1.11</span></div>
+
+<h3>What the recursion accumulates</h3>
+<p>Follow one deterministic policy tree \(\pi\) and sum the node costs. All entropies are taken under the predictive distribution that \(\pi\) induces. Preferences on outcomes give</p>
+
+<div class="eqrow"><div class="eq">\[ G^{\mathrm{out}}(\pi) = \sum_{\tau}\Big(\E\big[C(o_{\tau+1})\big] - \MI\big(S_{\tau+1};O_{\tau+1}\mid O_{\le\tau}\big)\Big) \]</div><span class="tag si">SI 1.15</span></div>
+
+<p>and preferences on states give</p>
+
+<div class="eqrow"><div class="eq">\[ G^{\mathrm{state}}(\pi) = \sum_{\tau}\Big(\E\big[C(s_{\tau+1})\big] - \Hent\big(S_{\tau+1}\mid O_{\le\tau}\big) + \Hent\big(O_{\tau+1}\mid S_{\tau+1}\big)\Big) \]</div><span class="tag si">SI 1.13</span></div>
+
+<p>Kaufmann's objective is the expected cost alone:</p>
+
+<div class="eqrow"><div class="eq">\[ G_{\mathrm{ctrl}}(\pi) = \E_{Q(\cdot\mid\pi)}\Big[\sum_{\tau=0}^{T-1} c(a_\tau) + V(s_T)\Big] \]</div><span class="tag k">K 38</span></div>
+
+<p>Two identities give these forms. At a tree node the risk is a cross-entropy minus the entropy of the posterior predictive, so averaging over observation histories produces a conditional entropy:</p>
+
+<div class="eq">\[ \E_{o_{\le\tau}}\KL\big[Q(s_{\tau+1}\mid o_{\le\tau})\,\big\|\,P(s_{\tau+1})\big] = \E\big[C(s_{\tau+1})\big] - \Hent\big(S_{\tau+1}\mid O_{\le\tau}\big),\qquad C(s)=-\ln P(s) \]</div>
+
+<p>In the outcome form the entropy of predicted outcomes combines with ambiguity into a conditional mutual information, because \(O_{\tau+1}\) depends on the past only through \(S_{\tau+1}\):</p>
+
+<div class="eq">\[ -\Hent\big(O_{\tau+1}\mid O_{\le\tau}\big) + \Hent\big(O_{\tau+1}\mid S_{\tau+1}\big) = -\MI\big(S_{\tau+1};O_{\tau+1}\mid O_{\le\tau}\big) \]</div>
+
+<h3>Removing the epistemic term</h3>
+<p><strong>Outcome form.</strong> Dropping the information gain leaves \(\sum_\tau\E[C(o_{\tau+1})]\). With \(V(s)=\sum_o P(o\mid s)\,C(o)\) and \(c(a)=-\ln E(a)\) this is Kaufmann's objective, apart from his cost being charged only at the horizon. The SI paper states the same thing in its introduction: the scheme "recovers Bayes-adaptive reinforcement learning in the zero temperature limit".</p>
+<p><strong>State form.</strong> Dropping ambiguity leaves risk over states, and the leftover entropy splits as</p>
+
+<div class="eq">\[ -\Hent\big(S_{\tau+1}\mid O_{\le\tau}\big) = -\Hent\big(S_{\tau+1}\big) + \MI\big(S_{\tau+1};O_{\le\tau}\big) \]</div>
+
+<p>The second term is information already gathered, and it enters as a cost. A sophisticated agent that minimises risk over states is therefore averse to information. The three objectives differ only in the weight on a mutual information term, and the T-maze of the <a href="#check">numerical check</a> shows the effect.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <caption>Reward magnitude \(r\) above which the zero-temperature planner visits the cue first (move cost 0.1 nats)</caption>
+  <thead><tr><th>Node cost</th><th>Information term</th><th class="num">Cue first when</th></tr></thead>
+  <tbody>
+    <tr><th>Expected cost minus information gain (expected free energy, outcome form)</th><td>\(-\MI\)</td><td class="num">\(r \gt 0.10\)</td></tr>
+    <tr><th>Expected cost (Kaufmann; Bayesian risk)</th><td>none</td><td class="num">\(r \gt 0.20\)</td></tr>
+    <tr><th>Risk over states with ambiguity dropped</th><td>\(+\MI\)</td><td class="num">\(r \gt 0.89 = 0.2+\ln 2\)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Three backups at finite precision</h3>
+<p>Write \(Q(b,a)\) for the action values at a node. Sophisticated inference passes up the average under its own softmax policy. Kaufmann's recursion passes up a soft-min. The two differ by the relative entropy between the softmax policy and the action prior:</p>
+
+<div class="eqrow"><div class="eq">\[ \bar Q(b) = \sum_a \sigma_\beta(a)\,Q(b,a),\qquad \sigma_\beta(a) = \frac{q(a)\,e^{-\beta Q(b,a)}}{\sum_{a'}q(a')\,e^{-\beta Q(b,a')}} \]</div><span class="tag si">SI 1.11</span></div>
+
+<div class="eqrow"><div class="eq">\[ V_\beta(b) = -\frac1\beta\ln\sum_a q(a)\,e^{-\beta Q(b,a)} \;=\; \bar Q(b) + \frac1\beta\,\KL\big[\sigma_\beta\,\big\|\,q\big] \]</div><span class="tag k">K 43</span></div>
+
+<p>Kaufmann's <span class="tag k">K 14</span> is a third construction, a Gibbs distribution over whole policy trees, \(p_\beta(\pi)\propto q(\pi)\,e^{-\beta G_{\mathrm{ctrl}}(\pi)}\). For horizon 2 and a product prior over the tree's decision nodes, its marginal over the first action is the first line below. The soft-min recursion gives the second line. Here \(g(o_1,a_1)=c(a_1)+\E[V(s_2)\mid b_1(o_1),a_1]\).</p>
+
+<div class="eq">\[ \begin{aligned} p^{\text{tree}}_\beta(a_0) &amp;\;\propto\; q(a_0)\,e^{-\beta c(a_0)} \prod_{o_1} \sum_{a_1} q(a_1)\,e^{-\beta\,P(o_1\mid a_0)\,g(o_1,a_1)} \\ p^{\text{soft}}_\beta(a_0) &amp;\;\propto\; q(a_0)\,e^{-\beta c(a_0)} \prod_{o_1} \Big[\sum_{a_1} q(a_1)\,e^{-\beta\,g(o_1,a_1)}\Big]^{P(o_1\mid a_0)} \end{aligned} \]</div>
+
+<p>By Jensen's inequality each factor in the first line is at most the matching factor in the second, with equality when \(P(o_1\mid a_0)\) is 0 or 1. The constructions agree only as \(\beta\to\infty\).</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <caption>Probability that the first action is the cue (T-maze, \(r=1.5\))</caption>
+  <thead><tr><th>Construction</th><th class="num">\(\beta=0.5\)</th><th class="num">1</th><th class="num">2</th><th class="num">5</th><th class="num">10</th></tr></thead>
+  <tbody>
+    <tr><th>Softmax at the root over hard-min \(Q^*\)</th><td class="num">39.8%</td><td class="num">56.6%</td><td class="num">83.6%</td><td class="num">99.7%</td><td class="num">100.0%</td></tr>
+    <tr><th>Boltzmann-average recursion <span class="tag si">SI 1.11</span></th><td class="num">29.4%</td><td class="num">43.7%</td><td class="num">79.9%</td><td class="num">99.7%</td><td class="num">100.0%</td></tr>
+    <tr><th>Soft-min recursion <span class="tag k">K 43</span></th><td class="num">26.8%</td><td class="num">33.7%</td><td class="num">60.0%</td><td class="num">98.9%</td><td class="num">100.0%</td></tr>
+    <tr><th>Gibbs over trees <span class="tag k">K 14</span></th><td class="num">25.5%</td><td class="num">28.7%</td><td class="num">43.7%</td><td class="num">96.0%</td><td class="num">100.0%</td></tr>
+    <tr><th>Kaufmann's Table 2, Task A, "Cue (KL)"</th><td class="num">39.8%</td><td class="num">56.6%</td><td class="num">83.6%</td><td class="num">99.7%</td><td class="num">100.0%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Kaufmann's Table 2 matches the first row to three digits. For example \(56.6\% = e^{1.3}/(e^{1.3}+1+2e^{-0.1})\), which uses only the hard-min values \(-1.3,\,0,\,0.1,\,0.1\). His Appendix D.2 says that the soft-min recursion matches the tree-level Gibbs marginals for all \(\beta\). In this reconstruction of Task A they differ, and neither produces the published numbers.</p>
+
+<h3>The cell the SI paper did not run</h3>
+<p>The Bayesian-risk agent in the SI paper (its Figure 3, lower right) plans one step ahead. Sophisticated planning with Bayesian risk is Kaufmann's closed-loop KL controller, and on the T-maze it goes to the cue. The bandit in the SI introduction is described as confounding Bayesian decision theory because "the expected payoff is the same for every sequence of moves". That holds for fixed sequences. A policy that reads the cue and then chooses has a higher expected payoff.</p>
+
+<h3>Learning</h3>
+<p>The SI tree propagates beliefs about states. Dirichlet counts are updated only after real moves, and <span class="tag si">SI 1.18</span> adds a one-step novelty term computed from the current counts. Without that term SI has no route to exploration for learning. The dual-control equivalent needs the counts in the planning state, which is the Bayes-adaptive construction.</p>
+
+<h2 id="q2">2. The Bethe formulation and predicted free energy</h2>
+
+<h3>The same functional</h3>
+<p>The Bethe paper treats future outcomes \(\tilde o\) as latent variables with a preference prior \(\bar p(\tilde o)\). Its free energy is a relative entropy to a tilted path measure:</p>
+
+<div class="eqrow"><div class="eq">\[ F[q] = \sum_{\tilde o,\,h_{1:T},\,\pi} q(\tilde o,h_{1:T},\pi)\,\ln\frac{q(\tilde o,h_{1:T},\pi)}{p(o_{1:T},h_{1:T},\pi)\,\bar p(\tilde o)} \;=\; \KL\big[\,q\,\big\|\,P_V\big] - \ln Z \]</div><span class="tag b">B 2.11</span></div>
+
+<div class="eq">\[ P_V(\tilde o,h_{1:T},\pi) \;=\; \frac1Z\;\underbrace{p(\pi)\,p(o,\tilde o,h_{1:T}\mid\pi)}_{P_0}\;\underbrace{\bar p(\tilde o)}_{e^{-V}} \]</div>
+
+<p>Kaufmann defines the target path measure \(P_V\propto e^{-V(\eta_T)}P_0\) <span class="tag k">K 9</span> and the path-form expected free energy \(G[u,v]=\KL[Q_{u,v}\,\|\,P_V]\) <span class="tag k">K 10</span>. The dictionary is \(V=-\ln\bar p(\tilde o)\) and \(P_0=p(\pi)\,p(\cdot\mid\pi)\): the passive dynamics are the generative model run under the policy prior.</p>
+
+<h3>What belief propagation computes</h3>
+<p>On the chain the Bethe approximation is exact. For each policy the free energy at its minimum is a log partition function, and the policy posterior follows:</p>
+
+<div class="eqrow"><div class="eq">\[ F_\pi^{*} = -\ln p(o\mid\pi) \;-\; \ln \E_{p(\tilde o\mid o,\pi)}\Big[\prod_{\tau\gt t}\bar p(o_\tau)\Big],\qquad q(\pi)\propto p(\pi)\,e^{-F_\pi^{*}} \]</div><span class="tag b">B 2.36</span></div>
+
+<p>The backward messages are, up to normalisation, the desirability recursion of linearly solvable control (Todorov's linear Bellman equation with \(z=e^{-v}\)):</p>
+
+<div class="eqrow"><div class="eq">\[ z_k(h_k) = \sum_{h_{k+1}} p(h_{k+1}\mid h_k,\pi)\,m(h_{k+1})\,z_{k+1}(h_{k+1}),\qquad m(h)=\sum_o \bar p(o)\,p(o\mid h) \]</div><span class="tag b">B 2.35</span></div>
+
+<p>The agent recomputes the policy posterior after every observation, so it is a receding-horizon controller against the target path measure \(P_V\).</p>
+
+<h3>Inductive inference as the Boolean limit</h3>
+<p>Inductive inference in Friston et al. (2023) replaces the sum-product backward message by its Boolean version. As I recall the algorithm, it computes reachability sets from the goal,</p>
+
+<div class="eq">\[ I_0 = \mathbb{1}[\text{goal}],\qquad I_{n+1}(s) = \bigvee_{a,\,s'}\big[P(s'\mid s,a)\gt\epsilon\big]\wedge I_n(s') \]</div>
+
+<p>finds the smallest \(n\) whose set contains the current state, and penalises by \(\ln\epsilon\) every action whose next state falls outside \(I_{n-1}\). The soft counterpart is \(z_{n+1}(s)=\sum_{s'}P_0(s'\mid s)\,z_n(s')\) with \(z_0=\mathbb{1}[\text{goal}]\), and \(I_n\) is the support of \(z_n\). In MPC terms \(I_n\) is the \(n\)-step controllable set of the target, and the rule is the one behind minimum-time controllers: find the smallest set containing the state and step into the next one.</p>
+
+<h3>Why the dual effect is missing</h3>
+<p>Two things separate the Bethe agent from Kaufmann's \(G_{\mathrm{ctrl}}\).</p>
+<p><strong>Beliefs about the future are free.</strong> The factor \(q(\tilde o,\tilde h\mid\pi)\) is optimised, so the agent's beliefs about transitions and observations are tilted toward its preferences. The Bethe paper says so directly: the beliefs "do not correspond to optimal predictions but are averaged over expected (preferred) future outcomes". The resulting criterion is exponential in the cost and therefore risk-seeking:</p>
+
+<div class="eq">\[ -\ln \E_{p(\cdot\mid\pi)}\big[e^{-V}\big] \;\le\; \E_{p(\cdot\mid\pi)}[V] \]</div>
+
+<p>On the T-maze, gambling on an arm scores \(-0.76\) against \(0\) for staying, although the expected costs are \(+0.1\) and \(0\). A controller that can only choose actions realises path measures of the form policy times true dynamics. For those the relative entropy is the expected cost plus the action cost, which is Kaufmann's objective with a soft action penalty:</p>
+
+<div class="eq">\[ \KL\big[Q_\pi\,\big\|\,P_V\big] = \E_{Q_\pi}\Big[\sum_\tau \ln\frac{\pi(a_\tau\mid o_{\le\tau})}{p(a_\tau)} + V\Big] + \ln Z \]</div>
+
+<p><strong>Policies are fixed sequences.</strong> Kaufmann's Appendix C then applies: no later action can use an earlier observation, so information has no value. On the T-maze the sequence (cue, left) scores \(-0.66\), worse than (left, left) at \(-0.76\) by exactly the extra move. The Bethe paper reports the same thing empirically: agents "do not intrinsically value informative states".</p>
+
+<h3>Actions inside the graph</h3>
+<p>Summing the action variables into the messages removes the enumeration over policies. With a factorised policy prior the first-action marginal of the policy posterior is given exactly by one backward sweep under the action-averaged dynamics, where \(\alpha_t\) is the forward message:</p>
+
+<div class="eq">\[ \bar z_k(h) = \sum_a p(a)\sum_{h'} p(h'\mid h,a)\,m(h')\,\bar z_{k+1}(h'),\qquad q(a_t)\;\propto\; p(a_t)\sum_{h,h'}\alpha_t(h)\,p(h'\mid h,a_t)\,m(h')\,\bar z_{t+1}(h') \]</div>
+
+<p>This does not restore the dual effect. The backward message is a function of the hidden state, so the action posterior is state feedback averaged over the belief. That is the QMDP approximation: plan as if the state will be known after one step. The general reason is a matter of curvature. With \(b=\sum_o P(o)\,b_o\),</p>
+
+<div class="eq">\[ \begin{aligned} F(b) &amp;= -\ln\sum_s b(s)\,z(s) \ \text{ is convex in } b &amp;&amp;\Longrightarrow\quad \sum_o P(o)\,F(b_o)\;\ge\;F(b) \\ J(b) &amp;= \min_a\sum_s b(s)\,Q(s,a) \ \text{ is concave in } b &amp;&amp;\Longrightarrow\quad \sum_o P(o)\,J(b_o)\;\le\;J(b) \end{aligned} \]</div>
+
+<p>Value of information needs a cost-to-go that is concave in the belief, which means a min or soft-min over continuations chosen after the observation. A log partition function is convex in the belief, so averaging it over predicted observations penalises information.</p>
+
+<h3>Consequence for Kaufmann's Appendix E</h3>
+<p>Appendix E states that sum-product on a hidden Markov model with a terminal factor \(e^{-V(\eta_T)}\) "is the exact graphical execution of the Bellman recursion (15)". That holds where there is no dual effect: full observability, or the linear-quadratic-Gaussian case. For <span class="tag k">K 15</span> in general the graph has to be the belief tree, with transition and likelihood factors clamped to the generative model. That is sophisticated inference with expected cost at the nodes.</p>
+
+<h3>Continuous time</h3>
+<p>For the diffusion in Kaufmann's Proposition 1 the backward message is \(\psi\) and the full-information optimal drift is \(u^*\):</p>
+
+<div class="eq">\[ \begin{aligned} \dd\eta_\tau &amp;= \big(f(\eta_\tau)+u_\tau\big)\,\dd\tau + \sqrt{2\lambda}\,\dd W_\tau \\ \psi(\eta,\tau) &amp;= \E_{P_0}\big[e^{-V(\eta_T)}\mid\eta_\tau=\eta\big],\qquad u^*=2\lambda\,\nabla\ln\psi \end{aligned} \]</div>
+
+<p>For any admissible control, including one that sees only the belief, Itô's formula on \(-\ln\psi\) and completing the square give</p>
+
+<div class="eqrow"><div class="eq">\[ \E_{Q_u}\Big[\int_t^T\frac{|u_\tau|^2}{4\lambda}\,\dd\tau + V(\eta_T)\Big] \;=\; \E\big[-\ln\psi(\eta_t,t)\big] \;+\; \E_{Q_u}\int_t^T\frac{\big|u_\tau-u^*(\eta_\tau,\tau)\big|^2}{4\lambda}\,\dd\tau \]</div><span class="tag k">K 11</span></div>
+
+<p>The left side is the action part of Kaufmann's objective. If \(u_\tau\) depends only on the observation history, the integrand splits with \(\hat u_\tau=\E[u^*(\eta_\tau,\tau)\mid b_\tau]\):</p>
+
+<div class="eq">\[ \E\big|u_\tau-u^*\big|^2 = \E\big|u_\tau-\hat u_\tau\big|^2 + \E\,\operatorname{tr}\operatorname{Cov}\big(u^*(\eta_\tau,\tau)\mid b_\tau\big) \]</div>
+
+<p>Message passing delivers \(u^*\), and \(\hat u\) is the myopic minimiser. The dual effect is what remains: steering so that the future posterior covariance of \(u^*\) is small. Uncertainty that leaves \(u^*\) unchanged, such as a noisy television, is worth nothing. In the linear-quadratic-Gaussian case \(u^*=-K\eta\) and the covariance \(K\Sigma K^{\top}\) does not depend on the control, which is the separation principle.</p>
+
+<h3>Three ways to use a target distribution</h3>
+<p>Let \(\mu\) be a target distribution on the terminal state and \(P_{0,T}\) the terminal marginal of the passive dynamics from the current state. Each problem below is solved by \(Q^*\propto P_0\cdot\varphi(s_T)\), so each uses the same backward recursion with a different terminal factor. The second row follows from the chain rule for relative entropy.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead><tr><th>Use of the target</th><th>Problem</th><th>Terminal factor \(\varphi\)</th><th>Controlled terminal marginal</th></tr></thead>
+  <tbody>
+    <tr><th>Tilt (KL control, Kaufmann)</th><td>\(\min_Q \KL[Q\|P_0]+\E_Q[-\ln\mu(s_T)]\)</td><td>\(\mu\)</td><td>\(\propto P_{0,T}\,\mu\)</td></tr>
+    <tr><th>Soft matching (control cost plus risk)</th><td>\(\min_Q \KL[Q\|P_0]+\KL[Q_T\|\mu]\)</td><td>\(\sqrt{\mu/P_{0,T}}\)</td><td>\(\propto \sqrt{P_{0,T}\,\mu}\)</td></tr>
+    <tr><th>Hard matching (Schrödinger bridge)</th><td>\(\min_Q \KL[Q\|P_0]\) subject to \(Q_T=\mu\)</td><td>\(\mu/P_{0,T}\)</td><td>\(\mu\)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>With a constraint on the initial marginal as well, the two potentials of the bridge are found by Sinkhorn iterations, which are these messages with marginal constraints.</p>
+
+<h2 id="q3">3. Works that make the computation cheaper</h2>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead><tr><th>Setting</th><th>What makes it faster</th><th>Works</th></tr></thead>
+  <tbody>
+    <tr><td class="setting">Path graph</td><td>Sum actions into the messages. One backward sweep replaces the enumeration of \(|A|^{T}\) policies. Exact for averaged selection with a factorised policy prior. Maximum selection is a marginal-MAP query and has no such shortcut.</td><td class="works">Kappen, Gómez &amp; Opper 2012; Toussaint 2009</td></tr>
+    <tr><td class="setting">Path graph</td><td>Backward messages do not depend on observations. Compute them once per goal and update only the forward filter online. Targets that are mixtures superpose linearly.</td><td class="works">Todorov 2009a, 2009b; Piray &amp; Daw 2021</td></tr>
+    <tr><td class="setting">Path graph</td><td>Reach the risk-neutral objective with the correct information structure by reweighting entropies, without adding epistemic priors.</td><td class="works">Liu &amp; Ihler 2012; Lázaro-Gredilla et al. 2024</td></tr>
+    <tr><td class="setting">Path graph</td><td>Re-solve the joint graph over past and future incrementally as observations arrive.</td><td class="works">Kaess et al. 2012; Mukadam et al. 2019</td></tr>
+    <tr><td class="setting">Belief tree</td><td>Expected cost is linear in the belief, so the cost-to-go is piecewise linear and point-based \(\alpha\)-vector solvers apply. The entropy terms of expected free energy break this property.</td><td class="works">Smallwood &amp; Sondik 1973; Kurniawati et al. 2008; Araya-López et al. 2010</td></tr>
+    <tr><td class="setting">Belief tree</td><td>Shallow closed-loop lookahead with a cheap terminal cost from the state-level backward pass. This is the terminal cost of MPC and the robust horizon of scenario-tree MPC.</td><td class="works">Mayne et al. 2000; Lucia, Finkler &amp; Engell 2013; Bertsekas 2022; Littman et al. 1995</td></tr>
+    <tr><td class="setting">Belief tree</td><td>Sampled search with bounds, or dynamic programming, in place of pruning by a probability threshold.</td><td class="works">Silver &amp; Veness 2010; Somani et al. 2013; Champion et al. 2022; Paul et al. 2023</td></tr>
+    <tr><td class="setting">Path-integral MPC</td><td>Better proposals for the path integral: adaptive importance sampling, coloured noise, covariance design, annealing.</td><td class="works">Williams et al. 2017, 2018; Kappen &amp; Ruiz 2016; Pinneri et al. 2020; Yi et al. 2024; Xue et al. 2024</td></tr>
+    <tr><td class="setting">Path-integral MPC</td><td>A shorter horizon with a learned terminal value.</td><td class="works">Lowrey et al. 2019; Hansen et al. 2024</td></tr>
+    <tr><td class="setting">Path-integral MPC</td><td>For smooth dynamics, one warm-started Newton-type iteration per control step.</td><td class="works">Diehl et al. 2005; Tassa et al. 2012</td></tr>
+    <tr><td class="setting">Dual effect</td><td>Approximate the belief-space recursion (implicit dual control) or add a probing term to the cost (explicit dual control). The epistemic term of expected free energy is a device of the second kind.</td><td class="works">Mesbah 2018; Tse, Bar-Shalom &amp; Meier 1973; van den Berg et al. 2012</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>Where to start with the Bethe agent.</strong> Sum the actions into the messages and precompute the backward pass. Then wrap it in a one- or two-step belief lookahead whose leaves take the min over actions of the expected cost-to-go, with the expectation outside the exponential. That costs about \(|A|\,|O|\) belief updates per step and restores the dual effect over the lookahead depth.</p>
+
+<h2 id="agent">4. A closed-loop Bethe agent</h2>
+
+<p>The agent keeps the two messages of the 2018 scheme. It changes what the backward message carries and how the two are joined. The implementation is the JAX package <code>bethe_mpc</code>.</p>
+
+<p><strong>Forward message.</strong> The belief filter is unchanged:</p>
+<div class="eq">\[ b_{t+1}(s') \;\propto\; P(o_{t+1}\mid s')\sum_s P(s'\mid s,a_t)\,b_t(s) \]</div>
+
+<p><strong>Backward message.</strong> It carries expected cost with a min over actions and is indexed by the number \(k\) of actions left. \(C_k(s')\) is the state cost charged on arrival, including the terminal cost when \(k=1\). The message does not depend on observations, so it is computed once per goal:</p>
+<div class="eq">\[ Q_k(s,a) = c(s,a) + \sum_{s'} P(s'\mid s,a)\Big[C_k(s') + \min_{a'}Q_{k-1}(s',a')\Big],\qquad Q_0=0 \]</div>
+
+<p><strong>Joining them.</strong> A belief tree of depth \(d\) branches on actions and observations. Below it the cost-to-go comes from the backward message, which is concave in the belief. \(\hat b_a\) is the predicted state distribution and \(b_{a,o}\) the posterior:</p>
+<div class="eq">\[ \begin{aligned} Q^{d}_k(b,a) &amp;= \sum_s b(s)\,c(s,a) + \sum_{s'}\hat b_a(s')\,C_k(s') + \sum_o P(o\mid b,a)\,J^{d-1}_{k-1}(b_{a,o}) \\ J^{d}_k(b) &amp;= \min_a Q^{d}_k(b,a),\qquad J^{0}_k(b) = \min_a \sum_s b(s)\,Q_k(s,a) \end{aligned} \]</div>
+
+<p>With \(d\ge k\) the leaves are never reached and the recursion is <span class="tag k">K 15</span>. With \(d=0\) it is the QMDP approximation. The agent replans after every observation with one action fewer to go, which makes it a shrinking-horizon model predictive controller.</p>
+
+<h3>Open loop and closed loop compared</h3>
+<p>The open-loop Bethe agent scores a fixed action sequence \(\pi=(a_1,\dots,a_k)\) from the current belief. It takes the first action of the best sequence (maximum selection) or samples from the first-action marginal (averaged selection):</p>
+<div class="eq">\[ F_\pi(b) = -\ln\sum_s b(s)\,\E\big[e^{-\text{cost}}\mid s,\pi\big],\qquad q(a_1)\;\propto\sum_{\pi:\,\pi_1=a_1} e^{-F_\pi(b)} \]</div>
+<p>The closed-loop agent chooses each later action at the posterior belief that the observation will leave:</p>
+<div class="eq">\[ Q_k(b,a) = \sum_s b(s)\,c(s,a) + \sum_{s'}\hat b_a(s')\,C_k(s') + \sum_o P(o\mid b,a)\,\min_{a'}Q_{k-1}(b_{a,o},a') \]</div>
+<ul>
+  <li><strong>Order of min and expectation.</strong> The open-loop agent sums future observations out and then picks a whole sequence. The closed-loop agent picks inside the expectation, at the posterior \(b_{a,o}\). Since \(\E[\min]\le\min\E\), the gap between the two values is the value of information.</li>
+  <li><strong>Replanning is not feedback in the plan.</strong> Both agents replan at every step. The open-loop agent uses an observation once it has arrived and never plans to use one.</li>
+  <li><strong>What the backward message carries.</strong> Open loop is sum-product: exponentiated cost, actions summed out, and beliefs about transitions tilted toward preferences. Closed loop is expected cost with a min over actions, with the transition and likelihood factors left as the model gives them.</li>
+  <li><strong>Cost.</strong> The open-loop marginal is one backward sweep. The tree costs \((|A|\,|O|)^d\) leaf evaluations per decision.</li>
+</ul>
+<p>On the T-maze the best open-loop sequence through the cue scores {{OL_CUE}}. That is worse than gambling on an arm, at {{OL_ARM}}, by exactly the extra move. The closed-loop value of going to the cue is {{CL_CUE}}. The two agents coincide where there is no dual effect, as on the grid of the 2018 paper.</p>
+<p>The open-loop agent used here conditions on the actions it has executed, which the policy posterior of the 2018 paper does not, so it follows that agent in spirit and is no re-implementation. A second baseline scores the same sequences by expected cost. Every agent replans at each step.</p>
+
+<h3>Point-based leaves, step by step</h3>
+<p>The agent labelled "closed loop, point-based leaves" is finite-horizon point-based value iteration, used as the leaf of a one-level tree. The leaf is a set \(\Gamma_k\) of \(\alpha\)-vectors, one set for each number \(k\) of actions left.</p>
+<p><strong>Before the episode.</strong></p>
+<ol>
+  <li>Simulate episodes under uniformly random actions and keep every belief visited, grouped by the number of actions left. Call the groups \(B_k\).</li>
+  <li>Go backwards from \(\Gamma_0=\{0\}\). For each belief \(b\in B_k\) and each pair \((a,o)\), pick the continuation \(\alpha'_{a,o}\) that is cheapest at \(b\) after taking \(a\) and seeing \(o\). Assemble one vector \(\alpha_a\) per action and keep the one with the smallest \(\sum_s b(s)\,\alpha_a(s)\). \(\Gamma_k\) collects one vector per belief.</li>
+  <li>For each further round, simulate again with an agent that follows the current solution and takes a uniformly random action 30% of the time. Add its beliefs and repeat step 2 on all points.</li>
+</ol>
+<div class="eq">\[ \begin{aligned} \alpha'_{a,o} &amp;= \arg\min_{\alpha'\in\Gamma_{k-1}} \sum_{s,s'} b(s)\,P(s'\mid s,a)\,P(o\mid s')\,\alpha'(s') \\ \alpha_a(s) &amp;= c(s,a) + \sum_{s'}P(s'\mid s,a)\Big[C_k(s') + \sum_o P(o\mid s')\,\alpha'_{a,o}(s')\Big] \end{aligned} \]</div>
+<p><strong>During the episode.</strong> At belief \(b\) with \(k\) actions left the agent evaluates one level of the tree over \(\Gamma_{k-1}\), takes the best action, observes, filters, and continues with \(k-1\):</p>
+<div class="eq">\[ Q_k(b,a) = \sum_s b(s)\,c(s,a) + \sum_{s'}\hat b_a(s')\,C_k(s') + \sum_o P(o\mid b,a)\min_{\alpha\in\Gamma_{k-1}}\sum_{s'}b_{a,o}(s')\,\alpha(s') \]</div>
+<ul>
+  <li><strong>What an \(\alpha\)-vector is.</strong> It is the exact expected cost, as a function of the hidden state, of one conditional plan: a first action, then a sub-plan for each observation. The minimum over the set is therefore a concave upper bound on the optimal cost-to-go, exact wherever the right plan is in the set.</li>
+  <li><strong>Why one level is enough.</strong> The leaves already contain plans such as "walk to the cue, then branch on the reading", so no depth is needed to find them.</li>
+  <li><strong>Limits.</strong> Quality depends on which beliefs were collected, as the solver comparison in section 5 shows. There is one vector per belief point and no pruning.</li>
+</ul>
+<p>The two kinds of leaf bracket the optimal cost-to-go \(J^*_k\):</p>
+<div class="eq">\[ \min_a \sum_s b(s)\,Q_k(s,a) \;\le\; J^*_k(b) \;\le\; \min_{\alpha\in\Gamma_k}\sum_s b(s)\,\alpha(s) \]</div>
+
+<h3>A prior over actions and the soft backup</h3>
+<p>A prior over actions enters as a price on leaving it. With a prior on action transitions \(p(a\mid a')\), where \(a'\) is the previous action, the objective is</p>
+<div class="eq">\[ \E[\text{cost}] \;+\; \frac1\beta\sum_t \E\,\KL\big[\pi_t(\cdot\mid b_t,a_{t-1})\,\big\|\,p(\cdot\mid a_{t-1})\big] \]</div>
+<p>With \(\beta=1\) this is \(\KL[Q\,\|\,P_V]\) for the passive dynamics \(P_0=p(a\mid a')\,P(s'\mid s,a)\). The min in every backup becomes a soft-min weighted by the prior, and the policy is the prior tilted by the action values:</p>
+<div class="eq">\[ \begin{aligned} J_k(b,a') &amp;= -\frac1\beta\ln\sum_a p(a\mid a')\,e^{-\beta Q_k(b,a)},\qquad \pi(a\mid b,a')\;\propto\; p(a\mid a')\,e^{-\beta Q_k(b,a)} \\ Q_k(b,a) &amp;= \sum_s b(s)\,c(s,a) + \sum_{s'}\hat b_a(s')\,C_k(s') + \sum_o P(o\mid b,a)\,J_{k-1}(b_{a,o},a) \end{aligned} \]</div>
+<p>An agent restricted to deterministic choices pays the prior as a switching cost:</p>
+<div class="eq">\[ J_k(b,a') = \min_a\Big[Q_k(b,a) - \frac1\beta\ln p(a\mid a')\Big] \]</div>
+<ul>
+  <li><strong>The previous action is known.</strong> It adds an index to the state and no dimension to the belief. In the code a wrapper enlarges the state to \((s,a')\), and every planner runs on the enlarged model unchanged.</li>
+  <li><strong>The prior is a table \(\ln p(a\mid s)\).</strong> The same mechanism takes any prior that depends on a part of the state the agent knows. For a prior over whole sequences, that part is the set of sequences still consistent with the actions taken.</li>
+  <li><strong>Value of information survives.</strong> A soft-min of quantities linear in the belief is concave in the belief.</li>
+  <li><strong>Point-based leaves carry over.</strong> Under the soft backup each vector is the cost of a randomised plan, \(\alpha(s)=\sum_a\pi(a)\big[\alpha_a(s)+\tfrac1\beta(\ln\pi(a)-\ln p(a\mid s))\big]\), which is still linear in the belief.</li>
+</ul>
+
+<h3>Code</h3>
+<div class="tablewrap wide">
+<table class="minw">
+  <thead><tr><th>Module</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><th><code>pomdp.py</code></th><td>Model arrays and the belief filter</td></tr>
+    <tr><th><code>envs.py</code></th><td>T-maze with cue distance, cue validity and sampling cost; the grid world of the 2018 paper</td></tr>
+    <tr><th><code>messages.py</code></th><td>Backward messages in both semirings; scores of fixed action sequences</td></tr>
+    <tr><th><code>planners.py</code></th><td>Open-loop baselines, QMDP values, the belief tree</td></tr>
+    <tr><th><code>priors.py</code></th><td>The soft backup, action priors, and the wrapper that remembers the previous action</td></tr>
+    <tr><th><code>pbvi.py</code></th><td>Point-based value iteration and belief collection</td></tr>
+    <tr><th><code>simulate.py</code></th><td>Episodes with replanning, batched over random seeds</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The package has {{TEST_COUNT}} tests, each written before the code it covers. Their oracles are hand-derived values and a plain numpy recursion over the belief tree.</p>
+
+<h2 id="experiments">5. Experiments</h2>
+
+<h3>T-maze with a reliable cue</h3>
+<p>Reward 1.5 nats, move cost 0.1, two actions, {{TMAZE_EPISODES}} episodes per agent. Only the agents that plan in closed loop read the cue, and they collect the reward every time. Their return of {{TMAZE_CLOSED_RETURN}} is the figure in Kaufmann's Table 1. The sum-product agents mostly gamble on an arm. With maximum selection this gives the 50% success and, in expectation, the return of −0.10 that his table reports for the open-loop baseline. The expected-cost open-loop agent and the QMDP agent stay in the centre. QMDP does so because it values waiting at −1.4, as if the context were about to be revealed.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead><tr><th>Agent</th><th class="num">Reads the cue first</th><th class="num">Ends in the rewarded arm</th><th class="num">Mean return (nats)</th><th>First decision: stay, left, right, cue</th></tr></thead>
+  <tbody>
+{{TMAZE_ROWS}}
+  </tbody>
+</table>
+</div>
+
+<p>The detour has a sharp boundary. Reading the cue costs two moves and secures the reward, so the closed-loop agent goes exactly when the reward exceeds twice the move cost. This held on all {{PHASE_CELLS}} parameter pairs tried.</p>
+
+<figure class="viz wide">
+  <figcaption>Where the closed-loop agent reads the cue<span class="sub">Advantage of going to the cue first over the best other action, in nats. Each cell is one T-maze. The line is reward = 2 × move cost.</span></figcaption>
+  <div class="plot">{{PHASE_SVG}}</div>
+  <div class="scale" aria-hidden="true"><span>cue first is worse by 1 nat</span><span class="ramp">{{PHASE_RAMP}}</span><span>better by 1 nat</span></div>
+  <details class="asTable"><summary>Show as a table</summary>
+    <div class="tablewrap"><table>{{PHASE_TABLE}}</table></div>
+  </details>
+</figure>
+
+<h3>An unreliable cue that can be read again</h3>
+<p>Here each reading names the context with probability {{STOP_VALIDITY}}, staying at the cue for another reading has a price, and the agent has {{STOP_HORIZON}} actions. The agent plans with the full tree. The table gives the mean number of readings it buys over {{STOP_EPISODES}} episodes per cell.</p>
+
+<figure class="viz wide">
+  <figcaption>Readings bought, by reward and by the price of a reading<span class="sub">Mean number of cue readings per episode. Hover or focus a cell for the distribution.</span></figcaption>
+  <div class="tablewrap" style="border:0"><table class="heat">
+{{STOP_TABLE}}
+  </table></div>
+  <div class="scale" aria-hidden="true"><span class="key"><span class="swatch" style="background:var(--heat-1)"></span>one reading</span><span class="key"><span class="swatch" style="background:var(--heat-2)"></span>about three</span><span class="key"><span class="swatch" style="background:var(--heat-3)"></span>about four</span><span class="key"><span class="swatch" style="background:var(--heat-4)"></span>as many as time allows</span></div>
+</figure>
+
+<p>No stopping rule is programmed into the agent. {{STOP_EXAMPLE}} The same bands recur along the diagonal: what matters is the price of a reading relative to the reward. This is the trade that Kaufmann assigns to the cognitive cost \(C_{\mathrm{cog}}\), and here it follows from expected cost alone.</p>
+
+<h3>Habits against the detour</h3>
+<p>This uses the prior over actions and the soft backup of section 4 on the T-maze with a reliable cue. The habit is a prior that repeats the previous action with probability {{HABIT_STAY}} and spreads the rest evenly. Reading the cue and then choosing an arm needs one switch of action. \(\beta\) is the number of nats of cost that one nat of divergence from the prior is worth, so a small \(\beta\) is a strong habit. Each cell is {{HABIT_EPISODES}} episodes.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead>
+    <tr><th rowspan="2">\(\beta\)</th><th colspan="2" class="num">Soft backup, uniform prior</th><th colspan="2" class="num">Soft backup, habit</th><th colspan="2" class="num">Deterministic, habit</th></tr>
+    <tr><th class="num">Reads the cue first</th><th class="num">Return</th><th class="num">Reads the cue first</th><th class="num">Return</th><th class="num">Reads the cue first</th><th class="num">Return</th></tr>
+  </thead>
+  <tbody>
+{{HABIT_ROWS}}
+  </tbody>
+</table>
+</div>
+
+<p>With the soft backup the detour fades in as the habit weakens, and the habit delays it. The deterministic agent pays the habit as a switching cost and changes at once, when \(\beta\) passes {{HABIT_THRESHOLD}}. None of these agents has an epistemic term. The cue is read whenever what it is worth exceeds the price of leaving the habit.</p>
+
+<h3>The grid world of the 2018 paper</h3>
+<p>The task is the one in Figures 4 and 5a of the Bethe paper: a 4×4 grid, four moves, a start at (1,0), a goal at (3,2), a prior over the four south-west cells, and observations that are exact only in the east column. The question was whether a closed-loop agent prefers the informative columns.</p>
+<p>It does not, and it has no reason to. For each of the {{GRID_FIRST_OBS}} possible first observations the exact closed-loop value equals the value under full information, and going east and going north tie exactly. Every planner that replans reaches the same success rate, and the first move splits evenly.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead>
+    <tr><th rowspan="2">Agent</th><th colspan="2" class="num">True start fixed at (1,0)</th><th colspan="2" class="num">True start drawn from the prior</th></tr>
+    <tr><th class="num">Reaches the goal</th><th class="num">East first</th><th class="num">Reaches the goal</th><th class="num">East first</th></tr>
+  </thead>
+  <tbody>
+{{GRID_ROWS}}
+  </tbody>
+</table>
+</div>
+
+<figure class="viz wide">
+  <figcaption>Paths taken on the 2018 grid, true start fixed<span class="sub">Line width is the share of episodes that used a step. Grey discs show observation uncertainty, as in the paper's Figure 5a.</span></figcaption>
+  <div class="panels">{{GRID_PANELS}}</div>
+  <details class="asTable"><summary>Show as a table</summary>
+    <div class="tablewrap"><table>{{GRID_EDGE_TABLE}}</table></div>
+  </details>
+</figure>
+
+<p>The reason is in the geometry. Moves commute, and every shortest path ends in the east column, where observations are exact. The agent therefore learns its row before the last decision that depends on it, whichever way it sets out. A plan fixed in advance does lose something, {{GRID_VOI}} nats at the first decision, but replanning recovers all of it. From the prior, three of the four possible starts can reach the goal in time, which is the 75% ceiling in the right-hand columns.</p>
+<p>The absence of information seeking that the 2018 paper reported is therefore the optimal behaviour for that task. Success rates here are not comparable with the paper's Figure 6, because the baseline differs from its agent as described in section 4.</p>
+
+<h3>Solvers</h3>
+<p>The comparison uses T-mazes with the cue at increasing distance: reward {{SOLVER_REWARD}}, cue validity {{SOLVER_VALIDITY}}, {{SOLVER_SAMPLE}} per extra reading, and four more actions than the distance. The first table gives the mean cost over {{SOLVER_EPISODES}} episodes, with the exact optimum from the full tree in the first row. Lower is better, and 0.00 means the agent never left the centre.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead><tr><th>Solver</th>{{SOLVER_HEAD}}</tr></thead>
+  <tbody>
+{{SOLVER_COST_ROWS}}
+  </tbody>
+</table>
+</div>
+
+<p>Lookahead finds the cue only when its depth reaches the cue's distance, and it needs two more levels before it buys extra readings. The point-based solver needs no depth for this because its leaves already encode conditional plans. Its quality depends on which beliefs were collected: {{SOLVER_ROUNDS_NOTE}}</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <thead><tr><th>Solver</th><th class="num">Time per decision</th><th>Work before the episode</th></tr></thead>
+  <tbody>
+{{SOLVER_TIME_ROWS}}
+  </tbody>
+</table>
+</div>
+
+<p class="note">Times are medians of compiled calls on a 16-thread laptop CPU, at the first decision. The exact tree has \(8^{k-1}\) leaves for \(k\) actions, so each extra step multiplies its cost by eight.</p>
+
+<h3>Running it</h3>
+<pre>uv sync
+uv run pytest
+uv run python experiments/run_tmaze.py
+uv run python experiments/run_habits.py
+uv run python experiments/run_grid.py
+uv run python experiments/run_solvers.py
+uv run python report/build.py</pre>
+
+<h2 id="check">Numerical check</h2>
+
+<p>The numbers in this note come from one small T-maze. It has four locations (centre, left arm, right arm, cue) and a hidden context that says which arm is rewarded, with prior probability 1/2 each. An action moves to a location. The arms are absorbing. A move costs 0.1 nats and staying costs nothing. Observations are deterministic: the location, cheese or shock in an arm, and the context at the cue. The terminal cost is \(-r\) in the rewarded arm, \(+r\) in the other arm and 0 elsewhere, and the horizon is 2.</p>
+<p>With \(r=1.5\) this reproduces the returns in Kaufmann's Table 1: \(+1.30\) for cue then arm and \(-0.10\) for a blind choice of arm. The environment is a reconstruction. His Appendix D does not say that the arms are absorbing, but with free movement and a terminal cost, trying an arm first and switching after a shock would cost \(-1.35\) and beat the cue.</p>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <caption>Closed-loop first-action values, expected cost only (\(r=1.5\))</caption>
+  <thead><tr><th>Backup</th><th class="num">Stay</th><th class="num">Left</th><th class="num">Right</th><th class="num">Cue</th></tr></thead>
+  <tbody>
+    <tr><th>Hard min (belief-space Bellman)</th><td class="num">0.000</td><td class="num">0.100</td><td class="num">0.100</td><td class="num">−1.300</td></tr>
+    <tr><th>Soft-min, \(\beta=1\)</th><td class="num">0.074</td><td class="num">0.100</td><td class="num">0.100</td><td class="num">−0.332</td></tr>
+    <tr><th>Boltzmann average, \(\beta=1\)</th><td class="num">0.073</td><td class="num">0.100</td><td class="num">0.100</td><td class="num">−0.754</td></tr>
+    <tr><th>Soft-min, \(\beta=64\)</th><td class="num">0.022</td><td class="num">0.100</td><td class="num">0.100</td><td class="num">−1.278</td></tr>
+    <tr><th>Boltzmann average, \(\beta=64\)</th><td class="num">0.001</td><td class="num">0.100</td><td class="num">0.100</td><td class="num">−1.300</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="tablewrap wide">
+<table class="minw">
+  <caption>Open-loop evaluation of three action sequences (\(r=1.5\))</caption>
+  <thead><tr><th>Sequence</th><th class="num">Expected cost</th><th class="num">\(-\ln Z_\pi\) (planning as inference)</th></tr></thead>
+  <tbody>
+    <tr><th>Stay, stay</th><td class="num">0.000</td><td class="num">0.000</td></tr>
+    <tr><th>Left, left</th><td class="num">0.100</td><td class="num">−0.755</td></tr>
+    <tr><th>Cue, left</th><td class="num">0.200</td><td class="num">−0.655</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The first-action marginal of the policy posterior is (0.214, 0.296, 0.296, 0.194) for (stay, left, right, cue). Enumerating the 16 sequences and running one backward message with the actions summed out agree to \(3\times10^{-17}\).</p>
+
+<h2 id="status">What was checked</h2>
+<ul>
+  <li><strong>Papers.</strong> Statements about the three papers were read from the PDFs. Quotations are verbatim.</li>
+  <li><strong>Numbers.</strong> All T-maze figures come from a numpy script written for this note. The environment is a reconstruction of Kaufmann's Task A and may differ from his in details that his appendix leaves open.</li>
+  <li><strong>Experiments.</strong> Section 5 comes from the JAX package and the scripts listed there. Rates are over the stated number of simulated episodes. The experiment scripts and the report builder have no unit tests of their own.</li>
+  <li><strong>2018 baseline.</strong> The open-loop Bethe agent conditions on executed actions and is not a re-implementation of the paper's agent.</li>
+  <li><strong>Derivations.</strong> The identities in sections 1 and 2 are standard manipulations of entropies and of the Hamilton-Jacobi-Bellman equation. The table of terminal factors is my own derivation.</li>
+  <li><span class="flag">Not confirmed</span> The description of inductive inference follows my recollection of the algorithm. The abstract of Friston et al. (2023) confirms only inductive planning toward a goal in latent state space.</li>
+  <li><span class="flag">Not confirmed</span> That Mesbah's survey uses the split into implicit and explicit dual control. The terminology is standard in that literature.</li>
+</ul>
+
+<h2 id="refs">References</h2>
+<p class="note">Provenance of each entry: <span class="prov ok">checked</span> looked up online on 8 October 2026; <span class="prov">K bib</span> appears in Kaufmann's bibliography; <span class="prov mem">memory</span> cited from memory, so verify the details before citing.</p>
+
+<ul class="refs wide">
+  <li><span class="prov mem">memory</span><span>Araya-López, M., Buffet, O., Thomas, V., Charpillet, F. (2010). A POMDP extension with belief-dependent rewards. NeurIPS 23.</span></li>
+  <li><span class="prov">K bib</span><span>Bar-Shalom, Y., Tse, E. (1974). Dual effect, certainty equivalence, and separation in stochastic control. IEEE Transactions on Automatic Control 19(5).</span></li>
+  <li><span class="prov mem">memory</span><span>Bertsekas, D. P. (2022). Lessons from AlphaZero for Optimal, Model Predictive, and Adaptive Control. Athena Scientific.</span></li>
+  <li><span class="prov mem">memory</span><span>Champion, T., Da Costa, L., Bowman, H., Grześ, M. (2022). Branching time active inference: the theory and its generality. Neural Networks 151.</span></li>
+  <li><span class="prov mem">memory</span><span>Chen, Y., Georgiou, T. T., Pavon, M. (2021). Stochastic control liaisons: Richard Sinkhorn meets Gaspard Monge on a Schrödinger bridge. SIAM Review 63(2).</span></li>
+  <li><span class="prov mem">memory</span><span>Diehl, M., Bock, H. G., Schlöder, J. P. (2005). A real-time iteration scheme for nonlinear optimization in optimal feedback control. SIAM Journal on Control and Optimization 43(5).</span></li>
+  <li><span class="prov ok">checked</span><span>Friston, K. J., Salvatori, T., Isomura, T., Tschantz, A., Kiefer, A., Verbelen, T., Koudahl, M., Paul, A., Parr, T., Razi, A., Kagan, B., Buckley, C. L., Ramstead, M. J. D. (2023). Active inference and intentional behaviour. <a href="https://arxiv.org/abs/2312.07547">arXiv:2312.07547</a>.</span></li>
+  <li><span class="prov ok">checked</span><span>Grieder, P., Kvasnica, M., Baotić, M., Morari, M. (2005). Stabilizing low complexity feedback control of constrained piecewise affine systems. Automatica 41(10), 1683–1694. <a href="https://www.research-collection.ethz.ch/items/513f7d8a-a893-4cf7-8c40-02de8322b070">ETH record</a>.</span></li>
+  <li><span class="prov mem">memory</span><span>Hansen, N., Su, H., Wang, X. (2024). TD-MPC2: scalable, robust world models for continuous control. ICLR.</span></li>
+  <li><span class="prov mem">memory</span><span>Kaess, M., Johannsson, H., Roberts, R., Ila, V., Leonard, J. J., Dellaert, F. (2012). iSAM2: incremental smoothing and mapping using the Bayes tree. International Journal of Robotics Research 31(2).</span></li>
+  <li><span class="prov">K bib</span><span>Kappen, H. J., Gómez, V., Opper, M. (2012). Optimal control as a graphical model inference problem. Machine Learning 87(2), 159–182.</span></li>
+  <li><span class="prov mem">memory</span><span>Kappen, H. J., Ruiz, H. C. (2016). Adaptive importance sampling for control and inference. Journal of Statistical Physics 162.</span></li>
+  <li><span class="prov mem">memory</span><span>Kurniawati, H., Hsu, D., Lee, W. S. (2008). SARSOP: efficient point-based POMDP planning by approximating optimally reachable belief spaces. Robotics: Science and Systems.</span></li>
+  <li><span class="prov ok">checked</span><span>Lázaro-Gredilla, M., Ku, L. Y., Murphy, K. P., George, D. (2024). What type of inference is planning? <a href="https://arxiv.org/abs/2406.17863">arXiv:2406.17863</a>.</span></li>
+  <li><span class="prov mem">memory</span><span>Littman, M. L., Cassandra, A. R., Kaelbling, L. P. (1995). Learning policies for partially observable environments: scaling up. ICML.</span></li>
+  <li><span class="prov ok">checked</span><span>Liu, Q., Ihler, A. (2012). Belief propagation for structured decision making. UAI. <a href="https://arxiv.org/abs/1210.4897">arXiv:1210.4897</a>.</span></li>
+  <li><span class="prov mem">memory</span><span>Lowrey, K., Rajeswaran, A., Kakade, S., Todorov, E., Mordatch, I. (2019). Plan online, learn offline: efficient learning and exploration via model-based control. ICLR.</span></li>
+  <li><span class="prov ok">checked</span><span>Lucia, S., Finkler, T., Engell, S. (2013). Multi-stage nonlinear model predictive control applied to a semi-batch polymerization reactor under uncertainty. Journal of Process Control 23, 1306–1319. <a href="https://doi.org/10.1016/j.jprocont.2013.08.008">doi:10.1016/j.jprocont.2013.08.008</a>.</span></li>
+  <li><span class="prov mem">memory</span><span>Mayne, D. Q., Rawlings, J. B., Rao, C. V., Scokaert, P. O. M. (2000). Constrained model predictive control: stability and optimality. Automatica 36(6).</span></li>
+  <li><span class="prov ok">checked</span><span>Mesbah, A. (2018). Stochastic model predictive control with active uncertainty learning: a survey on dual control. Annual Reviews in Control 45, 107–117.</span></li>
+  <li><span class="prov mem">memory</span><span>Mukadam, M., Dong, J., Dellaert, F., Boots, B. (2019). STEAP: simultaneous trajectory estimation and planning. Autonomous Robots 43.</span></li>
+  <li><span class="prov ok">checked</span><span>Paul, A., Sajid, N., Da Costa, L., Razi, A. (2023). On efficient computation in active inference. <a href="https://arxiv.org/abs/2307.00504">arXiv:2307.00504</a>.</span></li>
+  <li><span class="prov mem">memory</span><span>Pinneri, C., Sawant, S., Blaes, S., Achterhold, J., Stueckler, J., Rolinek, M., Martius, G. (2020). Sample-efficient cross-entropy method for real-time planning. Conference on Robot Learning.</span></li>
+  <li><span class="prov mem">memory</span><span>Piray, P., Daw, N. D. (2021). Linear reinforcement learning in planning, grid fields, and cognitive control. Nature Communications 12.</span></li>
+  <li><span class="prov mem">memory</span><span>Silver, D., Veness, J. (2010). Monte-Carlo planning in large POMDPs. NeurIPS 23.</span></li>
+  <li><span class="prov">K bib</span><span>Smallwood, R. D., Sondik, E. J. (1973). The optimal control of partially observable Markov processes over a finite horizon. Operations Research 21(5), 1071–1088.</span></li>
+  <li><span class="prov mem">memory</span><span>Somani, A., Ye, N., Hsu, D., Lee, W. S. (2013). DESPOT: online POMDP planning with regularization. NeurIPS 26.</span></li>
+  <li><span class="prov mem">memory</span><span>Tassa, Y., Erez, T., Todorov, E. (2012). Synthesis and stabilization of complex behaviors through online trajectory optimization. IROS.</span></li>
+  <li><span class="prov">K bib</span><span>Todorov, E. (2009a). Efficient computation of optimal actions. PNAS 106(28), 11478–11483.</span></li>
+  <li><span class="prov mem">memory</span><span>Todorov, E. (2009b). Compositionality of optimal control laws. NeurIPS 22.</span></li>
+  <li><span class="prov mem">memory</span><span>Toussaint, M. (2009). Robot trajectory optimization using approximate inference. ICML.</span></li>
+  <li><span class="prov mem">memory</span><span>Tse, E., Bar-Shalom, Y., Meier, L. (1973). Wide-sense adaptive dual control for nonlinear stochastic systems. IEEE Transactions on Automatic Control 18(2).</span></li>
+  <li><span class="prov mem">memory</span><span>van den Berg, J., Patil, S., Alterovitz, R. (2012). Motion planning under uncertainty using iterative local optimization in belief space. International Journal of Robotics Research 31(11).</span></li>
+  <li><span class="prov">K bib</span><span>Williams, G., Aldrich, A., Theodorou, E. A. (2017). Model predictive path integral control: from theory to parallel computation. Journal of Guidance, Control, and Dynamics 40(2), 344–357.</span></li>
+  <li><span class="prov mem">memory</span><span>Williams, G., Drews, P., Goldfain, B., Rehg, J. M., Theodorou, E. A. (2018). Information-theoretic model predictive control: theory and applications to autonomous driving. IEEE Transactions on Robotics 34(6).</span></li>
+  <li><span class="prov mem">memory</span><span>Xue, H., Pan, C., Yi, Z., Qu, G., Shi, G. (2024). Full-order sampling-based MPC for torque-level locomotion control via diffusion-style annealing. arXiv preprint.</span></li>
+  <li><span class="prov mem">memory</span><span>Yi, Z., Pan, C., He, G., Qu, G., Shi, G. (2024). CoVO-MPC: theoretical analysis of sampling-based MPC and optimal covariance design. Learning for Dynamics and Control.</span></li>
+</ul>
+
+<footer>Prepared with Claude for the optimcont project. Equation numbers for sophisticated inference follow the arXiv preprint and may differ in the journal version.</footer>
+
+</div>
+</div>
+
+<script>
+(function () {
+  var tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  function show(target, x, y) {
+    var lines = target.getAttribute('data-tip').split('|');
+    tip.replaceChildren();
+    lines.forEach(function (line, i) {
+      var row = document.createElement('div');
+      row.textContent = line;
+      if (i === 0) row.className = 'tip-head';
+      tip.appendChild(row);
+    });
+    tip.hidden = false;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(x + 14, window.innerWidth - w - 8);
+    var top = y + 16 + h > window.innerHeight ? y - h - 12 : y + 16;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  document.addEventListener('pointermove', function (e) {
+    var target = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (target) show(target, e.clientX, e.clientY); else tip.hidden = true;
+  });
+  document.addEventListener('focusin', function (e) {
+    var target = e.target.closest ? e.target.closest('[data-tip]') : null;
+    if (!target) return;
+    var box = target.getBoundingClientRect();
+    show(target, box.left + box.width / 2, box.bottom);
+  });
+  document.addEventListener('focusout', function () { tip.hidden = true; });
+  document.addEventListener('scroll', function () { tip.hidden = true; }, true);
+})();
+</script>

@@ -1,0 +1,429 @@
+{
+ "reward": 2.0,
+ "move_cost": 0.1,
+ "validity": 0.75,
+ "sample_cost": 0.05,
+ "episodes": 2000,
+ "by_distance": {
+  "1": {
+   "horizon": 5,
+   "states": 8,
+   "observations": 7,
+   "solvers": {
+    "qmdp": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.002740001946222037
+    },
+    "lookahead_1": {
+     "mean_cost": -0.8760000000000002,
+     "cost_se": 0.03770706712879865,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 1.0,
+     "decision_ms": 0.010720497812144458
+    },
+    "lookahead_2": {
+     "mean_cost": -0.8360000000000002,
+     "cost_se": 0.038263351160359844,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 1.0,
+     "decision_ms": 0.023784501536283642
+    },
+    "lookahead_3": {
+     "mean_cost": -1.1146249999999998,
+     "cost_se": 0.03238916807810747,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.3875,
+     "decision_ms": 0.05651099854731001
+    },
+    "lookahead_4": {
+     "mean_cost": -1.1151,
+     "cost_se": 0.032382832163191884,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.378,
+     "decision_ms": 0.25323549925815314
+    },
+    "point_based": {
+     "mean_cost": -1.11515,
+     "cost_se": 0.03238330322734166,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.377,
+     "decision_ms": 0.0348859975929372
+    }
+   },
+   "exact_value": -1.1062500000000002,
+   "exact_seconds_including_compile": 0.23684268299984979,
+   "point_based_by_rounds": {
+    "2": {
+     "offline_seconds": 2.699099308003497,
+     "upper_bound": -1.1062499999999997,
+     "vectors_per_stage": 1024
+    },
+    "4": {
+     "offline_seconds": 5.477521141001489,
+     "upper_bound": -1.1062499999999997,
+     "vectors_per_stage": 2048
+    }
+   },
+   "point_based_offline_seconds": 5.477521141001489,
+   "point_based_upper_bound": -1.1062499999999997,
+   "qmdp_lower_bound": -1.9
+  },
+  "2": {
+   "horizon": 6,
+   "states": 10,
+   "observations": 8,
+   "solvers": {
+    "qmdp": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.002930995833594352
+    },
+    "lookahead_1": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.017412497982149944
+    },
+    "lookahead_2": {
+     "mean_cost": -0.6499999999999999,
+     "cost_se": 0.039364003383563384,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 1.0,
+     "decision_ms": 0.014912999176885933
+    },
+    "lookahead_3": {
+     "mean_cost": -0.6719999999999999,
+     "cost_se": 0.03909440095580243,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 1.0,
+     "decision_ms": 0.054096501116873696
+    },
+    "lookahead_4": {
+     "mean_cost": -0.969625,
+     "cost_se": 0.033352068675420496,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.3675,
+     "decision_ms": 0.5751700009568594
+    },
+    "point_based": {
+     "mean_cost": -1.0088,
+     "cost_se": 0.032561348262938224,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.384,
+     "decision_ms": 0.03063249823753722
+    }
+   },
+   "exact_value": -1.0062499999999999,
+   "exact_seconds_including_compile": 0.24556807900080457,
+   "point_based_by_rounds": {
+    "2": {
+     "offline_seconds": 3.5009831200004555,
+     "upper_bound": -1.0062499999999996,
+     "vectors_per_stage": 1024
+    },
+    "4": {
+     "offline_seconds": 8.012388454000757,
+     "upper_bound": -1.0062499999999996,
+     "vectors_per_stage": 2048
+    }
+   },
+   "point_based_offline_seconds": 8.012388454000757,
+   "point_based_upper_bound": -1.0062499999999996,
+   "qmdp_lower_bound": -1.9
+  },
+  "3": {
+   "horizon": 7,
+   "states": 12,
+   "observations": 9,
+   "solvers": {
+    "qmdp": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.0054654992709401995
+    },
+    "lookahead_1": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.009773499186849222
+    },
+    "lookahead_2": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.02639449667185545
+    },
+    "lookahead_3": {
+     "mean_cost": -0.6139999999999999,
+     "cost_se": 0.03855703985864749,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 1.0,
+     "decision_ms": 0.0655684998491779
+    },
+    "lookahead_4": {
+     "mean_cost": -0.664,
+     "cost_se": 0.03787702911617189,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 1.0,
+     "decision_ms": 0.5432990001281723
+    },
+    "point_based": {
+     "mean_cost": -0.8726250000000001,
+     "cost_se": 0.03326889447152067,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.3875,
+     "decision_ms": 0.04701850048149936
+    }
+   },
+   "exact_value": -0.9062499999999999,
+   "exact_seconds_including_compile": 0.3451502390016685,
+   "point_based_by_rounds": {
+    "2": {
+     "offline_seconds": 3.640175024003838,
+     "upper_bound": -0.9062499999999997,
+     "vectors_per_stage": 1024
+    },
+    "4": {
+     "offline_seconds": 8.516531791996385,
+     "upper_bound": -0.9062499999999997,
+     "vectors_per_stage": 2048
+    }
+   },
+   "point_based_offline_seconds": 8.516531791996385,
+   "point_based_upper_bound": -0.9062499999999997,
+   "qmdp_lower_bound": -1.9
+  },
+  "4": {
+   "horizon": 8,
+   "states": 14,
+   "observations": 10,
+   "solvers": {
+    "qmdp": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.0029604962037410587
+    },
+    "lookahead_1": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.018359503883402795
+    },
+    "lookahead_2": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.026790497940964997
+    },
+    "lookahead_3": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.06912499884492718
+    },
+    "lookahead_4": {
+     "mean_cost": -0.458,
+     "cost_se": 0.039266893746160214,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 1.0,
+     "decision_ms": 0.69306650038925
+    },
+    "point_based": {
+     "mean_cost": -0.768825,
+     "cost_se": 0.03335019943851602,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.3835,
+     "decision_ms": 0.055634496675338596
+    }
+   },
+   "exact_value": -0.8062499999999999,
+   "exact_seconds_including_compile": 0.919749637003406,
+   "point_based_by_rounds": {
+    "2": {
+     "offline_seconds": 3.823340574002941,
+     "upper_bound": -0.8062499999999997,
+     "vectors_per_stage": 1024
+    },
+    "4": {
+     "offline_seconds": 9.761052925998229,
+     "upper_bound": -0.8062499999999997,
+     "vectors_per_stage": 2048
+    }
+   },
+   "point_based_offline_seconds": 9.761052925998229,
+   "point_based_upper_bound": -0.8062499999999997,
+   "qmdp_lower_bound": -1.9
+  },
+  "5": {
+   "horizon": 9,
+   "states": 16,
+   "observations": 11,
+   "solvers": {
+    "qmdp": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.003140998160233721
+    },
+    "lookahead_1": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.009056999260792509
+    },
+    "lookahead_2": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.02096900061587803
+    },
+    "lookahead_3": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.0816235005913768
+    },
+    "lookahead_4": {
+     "mean_cost": 0.0,
+     "cost_se": 0.0,
+     "reached_cue": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "mean_readings": 0.0,
+     "decision_ms": 0.7734569990134332
+    },
+    "point_based": {
+     "mean_cost": -0.7275750000000001,
+     "cost_se": 0.032135191300931655,
+     "reached_cue": {
+      "mean": 1.0,
+      "se": 0.0
+     },
+     "mean_readings": 2.3685,
+     "decision_ms": 0.06019599823048338
+    }
+   },
+   "exact_value": -0.7062499999999999,
+   "exact_seconds_including_compile": 9.987675051001133,
+   "point_based_by_rounds": {
+    "2": {
+     "offline_seconds": 3.8796329909964697,
+     "upper_bound": -0.3999999999999999,
+     "vectors_per_stage": 1024
+    },
+    "4": {
+     "offline_seconds": 10.641235541996139,
+     "upper_bound": -0.7062499999999997,
+     "vectors_per_stage": 2048
+    }
+   },
+   "point_based_offline_seconds": 10.641235541996139,
+   "point_based_upper_bound": -0.7062499999999997,
+   "qmdp_lower_bound": -1.9
+  }
+ }
+}
