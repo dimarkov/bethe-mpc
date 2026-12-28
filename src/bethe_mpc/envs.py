@@ -19,13 +19,14 @@ def tmaze_state(loc: int, ctx: int) -> int:
 
 
 def tmaze(reward: float = 1.5, move_cost: float = 0.1, cue_distance: int = 1, cue_validity: float = 1.0,
-          sample_cost: float = 0.0) -> POMDP:
+          sample_cost: float = 0.0, reward_validity: float = 1.0) -> POMDP:
     """T-maze with a hidden context (0: left arm rewarded, 1: right arm rewarded).
 
     The cue sits at the end of a corridor of `cue_distance` cells. Every step spent there yields a reading that
     names the context with probability `cue_validity`; remaining there for another reading costs `sample_cost`.
-    Arms are absorbing and show cheese or shock. Changing location costs `move_cost`; the reward is a terminal
-    state cost.
+    Arms are absorbing and deliver cheese with probability `reward_validity` in the better arm (and
+    `1 - reward_validity` in the other arm), otherwise shock. Changing location costs `move_cost`; the reward is
+    an expected terminal state cost.
     """
     last_cue_cell = FIRST_CUE_CELL + cue_distance - 1
     n_loc = last_cue_cell + 1
@@ -43,10 +44,11 @@ def tmaze(reward: float = 1.5, move_cost: float = 0.1, cue_distance: int = 1, cu
         return min(loc + 1, last_cue_cell)
 
     def signals(loc: int, ctx: int) -> list[tuple[tuple, float]]:
-        if loc == LEFT_ARM:
-            return [((loc, "cheese" if ctx == 0 else "shock"), 1.0)]
-        if loc == RIGHT_ARM:
-            return [((loc, "cheese" if ctx == 1 else "shock"), 1.0)]
+        if loc in (LEFT_ARM, RIGHT_ARM):
+            p_cheese = reward_validity if ((loc == LEFT_ARM) == (ctx == 0)) else (1.0 - reward_validity)
+            if p_cheese in (0.0, 1.0):
+                return [((loc, "cheese" if p_cheese == 1.0 else "shock"), 1.0)]
+            return [((loc, "cheese"), p_cheese), ((loc, "shock"), 1.0 - p_cheese)]
         if loc == last_cue_cell:
             return [((loc, ctx), cue_validity), ((loc, 1 - ctx), 1.0 - cue_validity)]
         return [((loc,), 1.0)]
@@ -70,7 +72,8 @@ def tmaze(reward: float = 1.5, move_cost: float = 0.1, cue_distance: int = 1, cu
                 emissions.append((index.setdefault(label, len(index)), s, probability))
             if loc in (LEFT_ARM, RIGHT_ARM):
                 rewarded = (loc == LEFT_ARM) == (ctx == 0)
-                terminal_cost[s] = -reward if rewarded else reward
+                scale = 2.0 * reward_validity - 1.0
+                terminal_cost[s] = -scale * reward if rewarded else scale * reward
 
     lik = np.zeros((len(index), n_states))
     for o, s, probability in emissions:

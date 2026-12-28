@@ -157,3 +157,33 @@ def test_tmaze_another_reading_costs_the_sample_cost_and_only_at_the_cue():
     at_cue, centre = tmaze_state(FIRST_CUE_CELL, 0), tmaze_state(CENTRE, 0)
     np.testing.assert_allclose(m.action_cost[at_cue], [0.05, 0.1, 0.1, 0.05])  # stay, left, right, cue
     np.testing.assert_allclose(m.action_cost[centre, STAY], 0.0)
+
+
+@pytest.mark.parametrize("p", [0.60, 0.75, 0.90])
+def test_tmaze_closed_loop_mpc_is_invariant_to_swapping_cue_and_reward_stochasticity(p):
+    import jax.numpy as jnp
+    from bethe_mpc.messages import backward_values
+    from bethe_mpc.planners import qmdp_leaf, tree_values
+    from bethe_mpc.priors import Soft, node_policy, static_prior
+
+    r, c = 1.5, 0.1
+    det_cue_stoch_rew = envs.tmaze(reward=r, move_cost=c, cue_validity=1.0, reward_validity=p)
+    stoch_cue_det_rew = envs.tmaze(reward=r, move_cost=c, cue_validity=p, reward_validity=1.0)
+
+    q1 = np.asarray(tree_values(det_cue_stoch_rew, det_cue_stoch_rew.prior, 2, 2,
+                                qmdp_leaf(backward_values(det_cue_stoch_rew, 2))))
+    q2 = np.asarray(tree_values(stoch_cue_det_rew, stoch_cue_det_rew.prior, 2, 2,
+                                qmdp_leaf(backward_values(stoch_cue_det_rew, 2))))
+    np.testing.assert_allclose(q1, [0.0, c, c, 2 * c - (2 * p - 1) * r], atol=1e-12)
+    np.testing.assert_allclose(q1, q2, atol=1e-12)
+
+    for beta in (0.5, 2.0, 10.0):
+        s1 = Soft(beta=beta, log_prior=static_prior(det_cue_stoch_rew, jnp.full(4, 0.25)))
+        s2 = Soft(beta=beta, log_prior=static_prior(stoch_cue_det_rew, jnp.full(4, 0.25)))
+        qs1 = tree_values(det_cue_stoch_rew, det_cue_stoch_rew.prior, 2, 2,
+                          qmdp_leaf(backward_values(det_cue_stoch_rew, 2, s1), s1), soft=s1)
+        qs2 = tree_values(stoch_cue_det_rew, stoch_cue_det_rew.prior, 2, 2,
+                          qmdp_leaf(backward_values(stoch_cue_det_rew, 2, s2), s2), soft=s2)
+        np.testing.assert_allclose(np.asarray(qs1), np.asarray(qs2), atol=1e-12)
+        np.testing.assert_allclose(np.asarray(node_policy(qs1, det_cue_stoch_rew.prior, s1)),
+                                   np.asarray(node_policy(qs2, stoch_cue_det_rew.prior, s2)), atol=1e-12)
