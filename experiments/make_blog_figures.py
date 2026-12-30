@@ -82,15 +82,25 @@ def marker_svg(cx: float, cy: float, kind: str, color: str, r: float = 3.6) -> s
 
 class Axes:
     def __init__(self, out: list[str], x0: float, y0: float, w: float, h: float,
-                 xlim: tuple[float, float], ylim: tuple[float, float], ylog: bool = False):
+                 xlim: tuple[float, float], ylim: tuple[float, float], ylog: bool = False, xlog: bool = False,
+                 clip_id: str | None = None):
         self.out = out
         self.x0, self.y0, self.w, self.h = x0, y0, w, h
         self.xlim, self.ylim = xlim, ylim
         self.ylog = ylog
+        self.xlog = xlog
+        self.clip_id = clip_id
+        if clip_id:
+            out.append(f'  <defs><clipPath id="{clip_id}"><rect x="{x0:.1f}" y="{y0:.1f}" '
+                       f'width="{w:.1f}" height="{h:.1f}"/></clipPath></defs>')
         out.append(f'  <rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}" '
                    f'fill="{BG_PLOT}" stroke="{GRID}" stroke-width="1"/>')
 
     def sx(self, x: float) -> float:
+        if self.xlog:
+            lx = math.log10(max(x, 1e-12))
+            l0, l1 = math.log10(self.xlim[0]), math.log10(self.xlim[1])
+            return self.x0 + (lx - l0) / (l1 - l0) * self.w
         return self.x0 + (x - self.xlim[0]) / (self.xlim[1] - self.xlim[0]) * self.w
 
     def sy(self, y: float) -> float:
@@ -105,12 +115,12 @@ class Axes:
         if title:
             self.out.append(svg_text(self.x0, self.y0 - (22 if subtitle else 10), title, size=12.5, fill=C_YELLOW, weight="700"))
         if subtitle:
-            self.out.append(svg_text(self.x0, self.y0 - 7, subtitle, size=10.0, fill=MUTED))
+            self.out.append(svg_rich(self.x0, self.y0 - 7, subtitle, size=9.8, fill=MUTED))
         for xv, xl in xticks:
             px = self.sx(xv)
             self.out.append(f'  <line x1="{px:.1f}" y1="{self.y0:.1f}" x2="{px:.1f}" y2="{self.y0 + self.h:.1f}" '
                             f'stroke="{GRID}" stroke-width="0.7" stroke-dasharray="2,3"/>')
-            self.out.append(svg_text(px, self.y0 + self.h + 15, xl, size=10.0, fill=MUTED, anchor="middle"))
+            self.out.append(svg_rich(px, self.y0 + self.h + 15, xl, size=10.0, fill=MUTED, anchor="middle"))
         for yv, yl in yticks:
             py = self.sy(yv)
             self.out.append(f'  <line x1="{self.x0:.1f}" y1="{py:.1f}" x2="{self.x0 + self.w:.1f}" y2="{py:.1f}" '
@@ -124,16 +134,18 @@ class Axes:
     def band(self, xs, y_lo, y_hi, color: str, opacity: float = 0.16):
         pts_top = [f"{self.sx(x):.1f},{self.sy(max(self.ylim[0], min(self.ylim[1], yh))):.1f}" for x, yh in zip(xs, y_hi)]
         pts_bot = [f"{self.sx(x):.1f},{self.sy(max(self.ylim[0], min(self.ylim[1], yl))):.1f}" for x, yl in reversed(list(zip(xs, y_lo)))]
-        self.out.append(f'  <polygon points="{" ".join(pts_top + pts_bot)}" fill="{color}" fill-opacity="{opacity}"/>')
+        cp = f' clip-path="url(#{self.clip_id})"' if self.clip_id else ""
+        self.out.append(f'  <polygon points="{" ".join(pts_top + pts_bot)}" fill="{color}" fill-opacity="{opacity}"{cp}/>')
 
     def line(self, xs, ys, color: str, width: float = 2.1, dash: str = "", marker: str = "", mark_every: int = 1):
         pts = " ".join(f"{self.sx(x):.1f},{self.sy(y):.1f}" for x, y in zip(xs, ys))
         da = f' stroke-dasharray="{dash}"' if dash else ""
+        cp = f' clip-path="url(#{self.clip_id})"' if self.clip_id else ""
         self.out.append(f'  <polyline points="{pts}" fill="none" stroke="{color}" stroke-width="{width}" '
-                        f'stroke-linejoin="round" stroke-linecap="round"{da}/>')
+                        f'stroke-linejoin="round" stroke-linecap="round"{da}{cp}/>')
         if marker:
             for idx, (x, y) in enumerate(zip(xs, ys)):
-                if idx % mark_every == 0 or idx == len(xs) - 1:
+                if (idx % mark_every == 0 or idx == len(xs) - 1) and (not self.clip_id or self.ylim[0] <= y <= self.ylim[1]):
                     self.out.append(marker_svg(self.sx(x), self.sy(y), marker, color))
 
     def legend(self, lx: float, ly: float, items: list[tuple[str, str, str, str]], box_w: float = 210):
@@ -148,7 +160,7 @@ class Axes:
                             f'stroke="{color}" stroke-width="2.1"{da}/>')
             if marker:
                 self.out.append(marker_svg(lx + 19, cy, marker, color, r=3.2))
-            self.out.append(svg_text(lx + 37, cy + 3.5, label, size=9.8, fill=FG))
+            self.out.append(svg_rich(lx + 37, cy + 3.5, label, size=9.8, fill=FG))
 
 
 def svg_rich(x: float, y: float, markup: str, size: float = 10.0, fill: str = FG, anchor: str = "start",
@@ -471,143 +483,186 @@ def build_fig1_1():
     w, h = 780, 310
     out = svg_open(
         w, h,
-        "DeGroot Value-Weighted Entropy versus Universal Shannon Entropy",
-        "Panel A shows how action continuation potentials on a belief simplex form a concave lower envelope whose "
-        "gap above the full-information oracle defines DeGroot entropy H_V[q] (Howard's EVPI). Panel B contrasts "
-        "DeGroot entropy against Shannon entropy H[q], showing that DeGroot uncertainty concentrates near decision "
-        "boundaries and vanishes identically on task-irrelevant Noisy-TV distractors."
+        "DeGroot Value-Weighted Uncertainty versus Shannon Entropy",
+        "Panel A shows how action continuation costs on a belief simplex form a concave lower envelope J(b) whose "
+        "gap above the full-information oracle defines DeGroot uncertainty H_V[b] (Howard's EVPI). Panel B contrasts "
+        "DeGroot uncertainty against Shannon entropy H[b], showing that DeGroot uncertainty has kinks only at decision "
+        "boundaries and is identically zero on task-irrelevant Noisy-TV distractors."
     )
 
-    # Panel A: Continuation cost envelope on T-maze belief q = P(Left rewarded) in [0, 1]
+    # Panel A: Continuation cost envelope on binary belief b = P(Left rewarded) in [0, 1]
     ax1 = Axes(out, 62, 46, 305, 215, (0.0, 1.0), (-1.65, 1.65))
     ax1.grid_and_ticks(
         [(0.0, "0.0"), (0.25, "0.25"), (0.5, "0.50"), (0.75, "0.75"), (1.0, "1.0")],
         [(-1.4, "-1.4"), (-0.7, "-0.7"), (0.0, "0.0"), (0.7, "+0.7"), (1.4, "+1.4")],
-        xlabel="Belief q = P(Arm 1 rewarded)",
-        ylabel="Expected potential E_q[V_a] (nats)",
-        title="(A) Concave Action Envelope & EVPI",
-        subtitle="T-maze stage-2 actions (r = 1.5, move = 0.1)"
+        xlabel="Belief b = P(Left rewarded)",
+        ylabel="Expected cost (nats)",
+        title="(A) Concave Cost Envelope & EVPI",
+        subtitle="Two-arm choice + Stay (r = 1.5, c = 0.1)"
     )
-    qs = np.linspace(0.0, 1.0, 201)
-    v_left = 0.1 + (-1.5 * qs + 1.5 * (1.0 - qs))   # 1.6 - 3q
-    v_right = 0.1 + (1.5 * qs - 1.5 * (1.0 - qs))   # -1.4 + 3q
-    v_stay = np.zeros_like(qs)
+    bs = np.linspace(0.0, 1.0, 201)
+    v_left = 0.1 + (-1.5 * bs + 1.5 * (1.0 - bs))   # 1.6 - 3b
+    v_right = 0.1 + (1.5 * bs - 1.5 * (1.0 - bs))   # -1.4 + 3b
+    v_stay = np.zeros_like(bs)
     env = np.minimum(v_stay, np.minimum(v_left, v_right))
-    oracle = np.full_like(qs, -1.4)
+    oracle = np.full_like(bs, -1.4)
 
-    # Shaded DeGroot gap H_V[q] = env - oracle
-    ax1.band(qs, oracle, env, C_YELLOW, opacity=0.18)
-    ax1.line(qs, v_left, C_BLUE, width=1.5, dash="5,4")
-    ax1.line(qs, v_right, C_PURPLE, width=1.5, dash="2,3")
-    ax1.line(qs, v_stay, MUTED, width=1.4, dash="6,3,2,3")
-    ax1.line(qs, oracle, C_GREEN, width=1.8, dash="4,2")
-    ax1.line(qs, env, C_YELLOW, width=2.6)
+    # Shaded DeGroot gap H_V[b] = env - oracle
+    ax1.band(bs, oracle, env, C_YELLOW, opacity=0.18)
+    ax1.line(bs, v_left, C_BLUE, width=1.5, dash="5,4")
+    ax1.line(bs, v_right, C_PURPLE, width=1.5, dash="2,3")
+    ax1.line(bs, v_stay, MUTED, width=1.4, dash="6,3,2,3")
+    ax1.line(bs, oracle, C_GREEN, width=1.8, dash="4,2")
+    ax1.line(bs, env, C_YELLOW, width=2.6)
 
-    # Vertical EVPI arrow at q = 0.5
+    # Vertical EVPI arrow at b = 0.5
     x5 = ax1.sx(0.5)
     out.append(f'  <line x1="{x5:.1f}" y1="{ax1.sy(0.0):.1f}" x2="{x5:.1f}" y2="{ax1.sy(-1.4):.1f}" '
                f'stroke="{C_ORANGE}" stroke-width="2.2"/>')
     out.append(marker_svg(x5, ax1.sy(0.0), "circle", C_ORANGE, r=3.8))
     out.append(marker_svg(x5, ax1.sy(-1.4), "diamond", C_GREEN, r=3.8))
     out.append(f'  <rect x="{x5 - 56:.1f}" y="{ax1.sy(-0.75) - 11:.1f}" width="112" height="17" fill="{BG_PLOT}" fill-opacity="0.88"/>')
-    out.append(svg_text(x5, ax1.sy(-0.75) + 2, "H_V[0.5] = 1.40", size=9.6, fill=C_ORANGE, anchor="middle", weight="700"))
-    out.append(svg_text(ax1.sx(0.04), ax1.sy(-1.54), "Oracle E_q[min V_a] = -1.40", size=9.1, fill=C_GREEN))
+    out.append(svg_rich(x5, ax1.sy(-0.75) + 2, "H_{V}[0.5] = 1.40", size=9.6, fill=C_ORANGE, anchor="middle", weight="700"))
+    out.append(svg_rich(ax1.sx(0.04), ax1.sy(-1.54), "Oracle E_{b}[min V_{a'}] = -1.40", size=9.1, fill=C_GREEN))
     out.append(svg_text(ax1.sx(0.14), ax1.sy(1.40), "Go Left", size=9.2, fill=C_BLUE))
     out.append(svg_text(ax1.sx(0.86), ax1.sy(1.40), "Go Right", size=9.2, fill=C_PURPLE, anchor="end"))
+    out.append(svg_text(ax1.sx(0.05), ax1.sy(0.12), "Stay (0)", size=9.0, fill=MUTED))
+    out.append(svg_rich(ax1.sx(0.76), ax1.sy(-0.56), "J(b)", size=9.6, fill=C_YELLOW, weight="700"))
 
-    # Panel B: DeGroot H_V[q] vs Shannon H[q] vs Noisy-TV H(Z)
-    ax2 = Axes(out, 445, 46, 310, 215, (0.0, 1.0), (-0.08, 1.98))
+    # Panel B: DeGroot H_V[b] vs Shannon H[b] vs Noisy-TV H[b_TV] on truthful 0..3.05 y-axis
+    ax2 = Axes(out, 445, 46, 310, 215, (0.0, 1.0), (-0.12, 3.05))
     ax2.grid_and_ticks(
         [(0.0, "0.0"), (0.25, "0.25"), (0.5, "0.50"), (0.75, "0.75"), (1.0, "1.0")],
-        [(0.0, "0.0"), (0.5, "0.5"), (1.0, "1.0"), (1.4, "1.4"), (1.8, "1.8")],
-        xlabel="Belief q in [0, 1]",
+        [(0.0, "0.0"), (0.7, "0.7"), (1.4, "1.4"), (2.1, "2.1"), (2.8, "2.8")],
+        xlabel="Belief b in [0, 1]",
         ylabel="Uncertainty (nats)",
         title="(B) DeGroot vs. Shannon Uncertainty",
-        subtitle="Decision-boundary selectivity vs. blind entropy"
+        subtitle="Decision-boundary kinks vs. unweighted entropy"
     )
     hv = env - oracle
-    shannon = -np.where(qs > 0, qs * np.log(np.maximum(qs, 1e-12)), 0.0) - np.where(
-        1 - qs > 0, (1 - qs) * np.log(np.maximum(1 - qs, 1e-12)), 0.0
+    shannon = -np.where(bs > 0, bs * np.log(np.maximum(bs, 1e-12)), 0.0) - np.where(
+        1 - bs > 0, (1 - bs) * np.log(np.maximum(1 - bs, 1e-12)), 0.0
     )
-    hv_tv = np.zeros_like(qs)
-    shannon_tv = np.full_like(qs, 1.84)
+    hv_tv = np.zeros_like(bs)
+    shannon_tv = np.full_like(bs, math.log(16.0))
 
-    ax2.line(qs, hv, C_YELLOW, width=2.5)
-    ax2.line(qs, shannon, C_ORANGE, width=2.1, dash="6,3")
-    ax2.line(qs, hv_tv, C_GREEN, width=2.3, dash="2,3")
-    ax2.line(qs, shannon_tv, C_RED, width=1.8, dash="4,2,1,2")
-    out.append(svg_text(ax2.sx(0.50), ax2.sy(1.88), "Noisy TV Shannon H(Z) = ln 16 = 2.77 ↑", size=9.1, fill=C_RED, anchor="middle"))
-    ax2.legend(454, 68, [
-        ("DeGroot H_V[q] (Task)", C_YELLOW, "", ""),
-        ("Shannon H[q] (Binary)", C_ORANGE, "6,3", ""),
-        ("DeGroot H_V[Z] = 0 (TV)", C_GREEN, "2,3", ""),
-    ], box_w=186)
+    ax2.line(bs, hv, C_YELLOW, width=2.5)
+    ax2.line(bs, shannon, C_ORANGE, width=2.1, dash="6,3")
+    ax2.line(bs, hv_tv, C_GREEN, width=2.3, dash="2,3")
+    ax2.line(bs, shannon_tv, C_RED, width=1.8, dash="4,2,1,2")
+    out.append(svg_rich(ax2.sx(0.50), ax2.sy(2.86), "Noisy TV Shannon H[b_{TV}] = ln 16 = 2.77", size=9.1, fill=C_RED, anchor="middle"))
+    ax2.legend(456, 78, [
+        ("DeGroot H_{V}[b] (task)", C_YELLOW, "", ""),
+        ("Shannon H[b] (binary)", C_ORANGE, "6,3", ""),
+        ("DeGroot H_{V}[b_{TV}] = 0 (TV)", C_GREEN, "2,3", ""),
+    ], box_w=192)
 
     out.append("</svg>\n")
     (OUT_DIR / "fig1_1_degroot_vs_shannon.svg").write_text("\n".join(out))
 
 
 # =========================================================================
-# FIGURE 1.2 — Multi-Armed Bandit Regret Benchmarks (Stationary, Noisy-TV, Switching)
+# FIGURE 1.2 — Multi-Armed Bandit Regret Benchmarks (T=10^6 Stationary, Noisy-TV, Shared-SMiLe Switching)
 # =========================================================================
 def build_fig1_2(bandits: dict):
     w, h = 780, 352
     out = svg_open(
         w, h,
-        "Bayesian Multi-Armed Bandit Regret: Myopic Shannon EFE versus Closed-Loop DeGroot MPC",
-        "Three-panel cumulative regret comparison across 400 seeds and 500 trials (shaded 95% CI): "
-        "(A) Stationary 4-arm bandit; (B) Stationary bandit augmented with a zero-reward 16-symbol Noisy-TV arm; "
-        "(C) Dynamic switching 4-arm bandit (hazard h = 0.02)."
+        "Open-Ended Bayesian Multi-Armed Bandit Benchmarks: Shannon EFE versus Closed-Loop DeGroot G_CL",
+        "Three-panel open-ended 10-arm bandit comparison (shaded 95% CI): "
+        "(A) Stationary 10-arm bandit (0.60 vs 0.50) over T = 10^6 trials on a log-trial axis, showing Shannon EFE "
+        "diverging above Bayes-UCB and Optimistic TS while DeGroot G_CL stays logarithmic; "
+        "(B) Stationary 10-arm bandit plus a zero-reward M=100-symbol Noisy-TV arm over 500 trials; "
+        "(C) Dynamic switching 10-arm bandit (rho = 0.02, T = 10,000) where all four controllers share the variational SMiLe learning rule."
     )
-    horizon = bandits["horizon"]
-    xs = np.arange(1, horizon + 1)
-    step = 5  # subsample every 5 trials for compact SVG polylines, preserving exact endpoints
-    idx = np.unique(np.append(np.arange(0, horizon, step), horizon - 1))
-    xs_sub = xs[idx]
 
     styles = [
-        ("degroot_mpc", "DeGroot MPC (EVSI)", C_YELLOW, "", "circle"),
-        ("efe_shannon", "ActInf (Shannon EFE)", C_RED, "6,3", "triangle"),
+        ("degroot_mpc", "DeGroot MPC (G_{CL})", C_YELLOW, "", "circle"),
+        ("efe_shannon", "ActInf EFE (λ = 0.2)", C_RED, "6,3", "triangle"),
         ("bayes_ucb", "Bayesian UCB", C_BLUE, "4,3", "square"),
-        ("thompson", "Thompson Sampling", C_PURPLE, "2,3", "diamond"),
+        ("opt_thompson", "Optimistic TS", C_PURPLE, "2,3", "diamond"),
     ]
 
-    specs = [
-        ("stationary", "(A) Stationary 4-Arm", "theta = [0.80, 0.65, 0.45, 0.20]", 56),
-        ("noisy_tv", "(B) + Noisy-TV Arm", "Arm 5: r = 0, 16x16 Dirichlet cue", 316),
-        ("switching", "(C) Dynamic Switching", "Hazard h = 0.02 (mean epoch 50)", 576),
-    ]
+    # --- Panel A: Stationary K=10 up to T = 10^6 on semi-log axis (y capped at 1000 to show ln t lines + crossover) ---
+    reg_a = bandits["regimes"]["stationary"]
+    xs_a = np.array(reg_a["trials"], dtype=float)
+    ymax_a = 1000.0
+    ax_a = Axes(out, 58, 48, 186, 212, (100.0, 1_000_000.0), (0.0, ymax_a), xlog=True, clip_id="clip-fig12-a")
+    ax_a.grid_and_ticks(
+        [(1e2, "10^{2}"), (1e3, "10^{3}"), (1e4, "10^{4}"), (1e5, "10^{5}"), (1e6, "10^{6}")],
+        [(0, "0"), (500, "500"), (1000, "1000")],
+        xlabel="Trial t (log scale)",
+        ylabel="Cumulative regret",
+        title="(A) Stationary 10-Arm",
+        subtitle="θ* = 0.60 vs 0.50, T = 10^{6}",
+    )
+    for key, _, col, dash, mk in styles:
+        cd = reg_a["controllers"][key]
+        mean = np.array(cd["mean"], dtype=float)
+        ci = np.array(cd["ci95"], dtype=float)
+        ax_a.band(xs_a, np.maximum(0.0, mean - ci), mean + ci, col, opacity=0.15)
+        ax_a.line(xs_a, mean, col, width=2.0, dash=dash, marker=mk, mark_every=9)
+    # Callout where Shannon EFE shoots off the top of the semi-log window toward 10,556 at T = 10^6
+    out.append(svg_rich(ax_a.sx(7.5e4) - 4, ax_a.sy(915), "↑ 10,556 at 10^{6}", size=8.8, fill=C_RED, anchor="end", weight="700"))
+    out.append(svg_text(ax_a.sx(7.5e4) - 4, ax_a.sy(835), "(10.5% stuck)", size=8.4, fill=C_RED, anchor="end"))
 
-    for r_key, title, sub, ox in specs:
-        reg = bandits["regimes"][r_key]
-        ymax = max(reg[c]["final_regret_mean"] + reg[c]["final_regret_ci95"] for c, *_ in styles) * 1.12
-        ymax = math.ceil(ymax / 10.0) * 10.0
-        ax = Axes(out, ox, 48, 188, 212, (0, horizon), (0, ymax))
-        yticks = [(0, "0"), (ymax * 0.5, f"{ymax*0.5:.0f}"), (ymax, f"{ymax:.0f}")]
-        ax.grid_and_ticks(
-            [(0, "0"), (250, "250"), (500, "500")],
-            yticks,
-            xlabel="Trial t",
-            ylabel="Cumulative regret" if ox == 56 else "",
-            title=title,
-            subtitle=sub,
-        )
-        for key, _, col, dash, mk in styles:
-            mean = np.array(reg[key]["mean_regret"])[idx]
-            ci = np.array(reg[key]["ci95_regret"])[idx]
-            ax.band(xs_sub, mean - ci, mean + ci, col, opacity=0.15)
-            ax.line(xs_sub, mean, col, width=2.0, dash=dash, marker=mk, mark_every=25)
+    # --- Panel B: Stationary K=10 + Noisy-TV Arm 11 over 500 trials ---
+    reg_b = bandits["regimes"]["noisy_tv"]
+    xs_b = np.array(reg_b["trials"], dtype=float)
+    ymax_b = 200.0
+    ax_b = Axes(out, 304, 48, 186, 212, (0.0, float(xs_b[-1])), (0.0, ymax_b))
+    ax_b.grid_and_ticks(
+        [(0, "0"), (250, "250"), (500, "500")],
+        [(0, "0"), (100, "100"), (200, "200")],
+        xlabel="Trial t",
+        ylabel="",
+        title="(B) + Noisy-TV Arm",
+        subtitle="Arm 11: θ = 0, M = 100",
+    )
+    for key, _, col, dash, mk in styles:
+        cd = reg_b["controllers"][key]
+        mean = np.array(cd["mean"], dtype=float)
+        ci = np.array(cd["ci95"], dtype=float)
+        ax_b.band(xs_b, np.maximum(0.0, mean - ci), mean + ci, col, opacity=0.15)
+        ax_b.line(xs_b, mean, col, width=2.0, dash=dash, marker=mk, mark_every=10)
+    out.append(svg_text(ax_b.sx(175), ax_b.sy(168), "56.4% TV pulls", size=8.6, fill=C_RED, weight="700"))
+
+    # --- Panel C: Switching K=10, rho=0.02, T=10,000, shared SMiLe (regret rate R_t / t) ---
+    reg_c = bandits["regimes"]["switching"]
+    xs_c = np.array(reg_c["trials"], dtype=float)
+    ax_c = Axes(out, 574, 48, 186, 212, (0.0, float(xs_c[-1])), (0.12, 0.18))
+    ax_c.grid_and_ticks(
+        [(0, "0"), (5000, "5k"), (10000, "10k")],
+        [(0.12, "0.12"), (0.14, "0.14"), (0.16, "0.16"), (0.18, "0.18")],
+        xlabel="Trial t",
+        ylabel="Regret rate",
+        title="(C) Switching (SMiLe)",
+        subtitle="K = 10, ρ = 0.02, shared",
+    )
+    for key, _, col, dash, mk in styles:
+        cd = reg_c["controllers"][key]
+        mean = np.array(cd["mean"], dtype=float)
+        ci = np.array(cd["ci95"], dtype=float)
+        ax_c.band(xs_c, mean - ci, mean + ci, col, opacity=0.15)
+        ax_c.line(xs_c, mean, col, width=2.0, dash=dash, marker=mk, mark_every=25)
+    # Also overlay the 5x retuned switching EFE (lambda = 1.0, i.e., lambda_2021 = 0.50 from Marković et al. 2021)
+    cd_tuned = reg_c["controllers"]["efe_shannon_tuned"]
+    m_tuned = np.array(cd_tuned["mean"], dtype=float)
+    ci_tuned = np.array(cd_tuned["ci95"], dtype=float)
+    ax_c.band(xs_c, m_tuned - ci_tuned, m_tuned + ci_tuned, C_ORANGE, opacity=0.15)
+    ax_c.line(xs_c, m_tuned, C_ORANGE, width=1.9, dash="6,2,1.5,2")
+    out.append(svg_text(ax_c.sx(5200), ax_c.sy(0.1265), "EFE retuned (λ = 1.0)", size=8.5, fill=C_ORANGE, anchor="middle", weight="700"))
 
     # Shared bottom legend across full width
-    lx, ly = 56, 322
-    out.append(f'  <rect x="{lx}" y="{ly-13}" width="708" height="24" fill="{BG_PLOT}" stroke="{GRID}" stroke-width="1"/>')
-    offsets = [70, 250, 445, 595]
+    lx, ly = 58, 322
+    out.append(f'  <rect x="{lx}" y="{ly-13}" width="702" height="24" fill="{BG_PLOT}" stroke="{GRID}" stroke-width="1"/>')
+    offsets = [70, 250, 448, 595]
     for (key, lbl, col, dash, mk), px in zip(styles, offsets):
         da = f' stroke-dasharray="{dash}"' if dash else ""
         out.append(f'  <line x1="{px}" y1="{ly-1}" x2="{px+22}" y2="{ly-1}" stroke="{col}" stroke-width="2.1"{da}/>')
         out.append(marker_svg(px + 11, ly - 1, mk, col, r=3.1))
-        out.append(svg_text(px + 28, ly + 3, lbl, size=9.6, fill=FG))
-    out.append(svg_text(756, ly + 3, "(95% CI)", size=8.8, fill=MUTED, anchor="end"))
+        out.append(svg_rich(px + 28, ly + 3, lbl, size=9.6, fill=FG))
+    out.append(svg_text(752, ly + 3, "(95% CI)", size=8.8, fill=MUTED, anchor="end"))
 
     out.append("</svg>\n")
     (OUT_DIR / "fig1_2_bandit_regret_benchmarks.svg").write_text("\n".join(out))
