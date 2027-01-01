@@ -18,7 +18,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.002740001946222037
+     "decision_ms": 0.002829998265951872
     },
     "lookahead_1": {
      "mean_cost": -0.8760000000000002,
@@ -28,7 +28,7 @@
       "se": 0.0
      },
      "mean_readings": 1.0,
-     "decision_ms": 0.010720497812144458
+     "decision_ms": 0.009433017112314701
     },
     "lookahead_2": {
      "mean_cost": -0.8360000000000002,
@@ -38,7 +38,7 @@
       "se": 0.0
      },
      "mean_readings": 1.0,
-     "decision_ms": 0.023784501536283642
+     "decision_ms": 0.023223998141475022
     },
     "lookahead_3": {
      "mean_cost": -1.1146249999999998,
@@ -48,7 +48,7 @@
       "se": 0.0
      },
      "mean_readings": 2.3875,
-     "decision_ms": 0.05651099854731001
+     "decision_ms": 0.05806950503028929
     },
     "lookahead_4": {
      "mean_cost": -1.1151,
@@ -58,7 +58,7 @@
       "se": 0.0
      },
      "mean_readings": 2.378,
-     "decision_ms": 0.25323549925815314
+     "decision_ms": 0.30174800485838205
     },
     "point_based": {
      "mean_cost": -1.11515,
@@ -68,24 +68,25 @@
       "se": 0.0
      },
      "mean_readings": 2.377,
-     "decision_ms": 0.0348859975929372
+     "decision_ms": 0.035902499803341925
     }
    },
-   "exact_value": -1.1062500000000002,
-   "exact_seconds_including_compile": 0.23684268299984979,
+   "exact_value": -1.10625,
+   "exact_seconds_including_compile": 0.29009005200350657,
+   "exact_decision_ms": 0.6120710168033838,
    "point_based_by_rounds": {
     "2": {
-     "offline_seconds": 2.699099308003497,
+     "offline_seconds": 2.8156316470121965,
      "upper_bound": -1.1062499999999997,
      "vectors_per_stage": 1024
     },
     "4": {
-     "offline_seconds": 5.477521141001489,
+     "offline_seconds": 5.7936074460158125,
      "upper_bound": -1.1062499999999997,
      "vectors_per_stage": 2048
     }
    },
-   "point_based_offline_seconds": 5.477521141001489,
+   "point_based_offline_seconds": 5.7936074460158125,
    "point_based_upper_bound": -1.1062499999999997,
    "qmdp_lower_bound": -1.9
   },
@@ -102,7 +103,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.002930995833594352
+     "decision_ms": 0.002775021130219102
     },
     "lookahead_1": {
      "mean_cost": 0.0,
@@ -112,7 +113,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.017412497982149944
+     "decision_ms": 0.017267506336793303
     },
     "lookahead_2": {
      "mean_cost": -0.6499999999999999,
@@ -122,7 +123,7 @@
       "se": 0.0
      },
      "mean_readings": 1.0,
-     "decision_ms": 0.014912999176885933
+     "decision_ms": 0.02372449671383947
     },
     "lookahead_3": {
      "mean_cost": -0.6719999999999999,
@@ -132,7 +133,7 @@
       "se": 0.0
      },
      "mean_readings": 1.0,
-     "decision_ms": 0.054096501116873696
+     "decision_ms": 0.06143550854176283
     },
     "lookahead_4": {
      "mean_cost": -0.969625,
@@ -142,7 +143,7 @@
       "se": 0.0
      },
      "mean_readings": 2.3675,
-     "decision_ms": 0.5751700009568594
+     "decision_ms": 0.6070919916965067
     },
     "point_based": {
      "mean_cost": -1.0088,
@@ -152,24 +153,25 @@
       "se": 0.0
      },
      "mean_readings": 2.384,
-     "decision_ms": 0.03063249823753722
+     "decision_ms": 0.04484399687498808
     }
    },
    "exact_value": -1.0062499999999999,
-   "exact_seconds_including_compile": 0.24556807900080457,
+   "exact_seconds_including_compile": 0.2165071239869576,
+   "exact_decision_ms": 6.840678019216284,
    "point_based_by_rounds": {
     "2": {
-     "offline_seconds": 3.5009831200004555,
+     "offline_seconds": 3.5455253219988663,
      "upper_bound": -1.0062499999999996,
      "vectors_per_stage": 1024
     },
     "4": {
-     "offline_seconds": 8.012388454000757,
+     "offline_seconds": 8.2909595539968,
      "upper_bound": -1.0062499999999996,
      "vectors_per_stage": 2048
     }
    },
-   "point_based_offline_seconds": 8.012388454000757,
+   "point_based_offline_seconds": 8.2909595539968,
    "point_based_upper_bound": -1.0062499999999996,
    "qmdp_lower_bound": -1.9
   },
@@ -186,7 +188,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.0054654992709401995
+     "decision_ms": 0.003020992153324187
     },
     "lookahead_1": {
      "mean_cost": 0.0,
@@ -196,7 +198,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.009773499186849222
+     "decision_ms": 0.019305982277728617
     },
     "lookahead_2": {
      "mean_cost": 0.0,
@@ -206,7 +208,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.02639449667185545
+     "decision_ms": 0.025282002752646804
     },
     "lookahead_3": {
      "mean_cost": -0.6139999999999999,
@@ -216,7 +218,7 @@
       "se": 0.0
      },
      "mean_readings": 1.0,
-     "decision_ms": 0.0655684998491779
+     "decision_ms": 0.10111049050465226
     },
     "lookahead_4": {
      "mean_cost": -0.664,
@@ -226,7 +228,7 @@
       "se": 0.0
      },
      "mean_readings": 1.0,
-     "decision_ms": 0.5432990001281723
+     "decision_ms": 0.8437969954684377
     },
     "point_based": {
      "mean_cost": -0.8726250000000001,
@@ -236,24 +238,25 @@
       "se": 0.0
      },
      "mean_readings": 2.3875,
-     "decision_ms": 0.04701850048149936
+     "decision_ms": 0.047574518248438835
     }
    },
    "exact_value": -0.9062499999999999,
-   "exact_seconds_including_compile": 0.3451502390016685,
+   "exact_seconds_including_compile": 0.364046191010857,
+   "exact_decision_ms": 31.871050014160573,
    "point_based_by_rounds": {
     "2": {
-     "offline_seconds": 3.640175024003838,
+     "offline_seconds": 3.7881139060191344,
      "upper_bound": -0.9062499999999997,
      "vectors_per_stage": 1024
     },
     "4": {
-     "offline_seconds": 8.516531791996385,
+     "offline_seconds": 8.960705160017824,
      "upper_bound": -0.9062499999999997,
      "vectors_per_stage": 2048
     }
    },
-   "point_based_offline_seconds": 8.516531791996385,
+   "point_based_offline_seconds": 8.960705160017824,
    "point_based_upper_bound": -0.9062499999999997,
    "qmdp_lower_bound": -1.9
   },
@@ -270,7 +273,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.0029604962037410587
+     "decision_ms": 0.002854998456314206
     },
     "lookahead_1": {
      "mean_cost": 0.0,
@@ -280,7 +283,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.018359503883402795
+     "decision_ms": 0.01150699972640723
     },
     "lookahead_2": {
      "mean_cost": 0.0,
@@ -290,7 +293,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.026790497940964997
+     "decision_ms": 0.020112493075430393
     },
     "lookahead_3": {
      "mean_cost": 0.0,
@@ -300,7 +303,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.06912499884492718
+     "decision_ms": 0.09657150076236576
     },
     "lookahead_4": {
      "mean_cost": -0.458,
@@ -310,7 +313,7 @@
       "se": 0.0
      },
      "mean_readings": 1.0,
-     "decision_ms": 0.69306650038925
+     "decision_ms": 0.9804190049180761
     },
     "point_based": {
      "mean_cost": -0.768825,
@@ -320,24 +323,25 @@
       "se": 0.0
      },
      "mean_readings": 2.3835,
-     "decision_ms": 0.055634496675338596
+     "decision_ms": 0.06060399755369872
     }
    },
    "exact_value": -0.8062499999999999,
-   "exact_seconds_including_compile": 0.919749637003406,
+   "exact_seconds_including_compile": 0.6539660660200752,
+   "exact_decision_ms": 247.67034899559803,
    "point_based_by_rounds": {
     "2": {
-     "offline_seconds": 3.823340574002941,
+     "offline_seconds": 6.182282365014544,
      "upper_bound": -0.8062499999999997,
      "vectors_per_stage": 1024
     },
     "4": {
-     "offline_seconds": 9.761052925998229,
+     "offline_seconds": 13.952393898012815,
      "upper_bound": -0.8062499999999997,
      "vectors_per_stage": 2048
     }
    },
-   "point_based_offline_seconds": 9.761052925998229,
+   "point_based_offline_seconds": 13.952393898012815,
    "point_based_upper_bound": -0.8062499999999997,
    "qmdp_lower_bound": -1.9
   },
@@ -354,7 +358,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.003140998160233721
+     "decision_ms": 0.0034315016819164157
     },
     "lookahead_1": {
      "mean_cost": 0.0,
@@ -364,7 +368,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.009056999260792509
+     "decision_ms": 0.026990994228981435
     },
     "lookahead_2": {
      "mean_cost": 0.0,
@@ -374,7 +378,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.02096900061587803
+     "decision_ms": 0.029580492991954088
     },
     "lookahead_3": {
      "mean_cost": 0.0,
@@ -384,7 +388,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.0816235005913768
+     "decision_ms": 0.08388249261770397
     },
     "lookahead_4": {
      "mean_cost": 0.0,
@@ -394,7 +398,7 @@
       "se": 0.0
      },
      "mean_readings": 0.0,
-     "decision_ms": 0.7734569990134332
+     "decision_ms": 1.0572129976935685
     },
     "point_based": {
      "mean_cost": -0.7275750000000001,
@@ -404,24 +408,25 @@
       "se": 0.0
      },
      "mean_readings": 2.3685,
-     "decision_ms": 0.06019599823048338
+     "decision_ms": 0.06993650458753109
     }
    },
    "exact_value": -0.7062499999999999,
-   "exact_seconds_including_compile": 9.987675051001133,
+   "exact_seconds_including_compile": 3.240012424008455,
+   "exact_decision_ms": 2567.8154909983277,
    "point_based_by_rounds": {
     "2": {
-     "offline_seconds": 3.8796329909964697,
+     "offline_seconds": 4.264291079016402,
      "upper_bound": -0.3999999999999999,
      "vectors_per_stage": 1024
     },
     "4": {
-     "offline_seconds": 10.641235541996139,
+     "offline_seconds": 11.015154519991484,
      "upper_bound": -0.7062499999999997,
      "vectors_per_stage": 2048
     }
    },
-   "point_based_offline_seconds": 10.641235541996139,
+   "point_based_offline_seconds": 11.015154519991484,
    "point_based_upper_bound": -0.7062499999999997,
    "qmdp_lower_bound": -1.9
   }

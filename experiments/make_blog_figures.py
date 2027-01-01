@@ -684,22 +684,22 @@ def build_fig2_1():
     # Panel A schematic
     out.append(f'  <rect x="16" y="44" width="352" height="236" fill="{BG_PLOT}" stroke="{GRID}" stroke-width="1"/>')
     out.append(svg_text(16, 24, "(A) Sequence Prior vs. Action-Memory Prior", size=11.5, fill=C_YELLOW, weight="700"))
-    out.append(svg_text(16, 38, "Replacing |A|^T sequence tables with q_0(a_t | a_{t-1}, c)", size=9.5, fill=MUTED))
+    out.append(svg_rich(16, 38, "Replacing |A|^{T} sequence tables with q_{0}(a_{t} | a_{t−1}, c)", size=9.5, fill=MUTED))
 
     # Top box: 2021 Sequence habit
     out.append(f'  <rect x="30" y="58" width="324" height="84" fill="{BG_BOX}" stroke="{C_RED}" stroke-dasharray="4,3" stroke-width="1.2"/>')
-    out.append(svg_text(40, 76, "2021 Sequence Prior: p(pi | c), pi in A^T", size=10.2, fill=C_ORANGE, weight="700"))
-    out.append(svg_text(40, 95, "- Enumerates |A|^T open-loop strings (4^6 = 4,096)", size=9.3, fill=FG))
-    out.append(svg_text(40, 112, "- Cannot branch on mid-trial observations o_1..o_{T-1}", size=9.3, fill=FG))
-    out.append(svg_text(40, 129, "- Habit applies to whole script, not step transitions", size=9.3, fill=MUTED))
+    out.append(svg_rich(40, 76, "2021 Sequence Prior: p(π | c), π ∈ A^{T}", size=10.2, fill=C_ORANGE, weight="700"))
+    out.append(svg_rich(40, 95, "− Enumerates |A|^{T} open-loop strings (4^{6} = 4,096)", size=9.3, fill=FG))
+    out.append(svg_rich(40, 112, "− Cannot branch on observations o_{1}..o_{T−1}", size=9.3, fill=FG))
+    out.append(svg_text(40, 129, "− Habit applies to whole sequence, not step transitions", size=9.2, fill=MUTED))
 
     # Bottom box: Closed-loop KL habit
     out.append(f'  <rect x="30" y="156" width="324" height="110" fill="{BG_BOX}" stroke="{C_GREEN}" stroke-width="1.4"/>')
-    out.append(svg_text(40, 174, "Closed-Loop KL Habit: (s_t, a_{t-1}) + Soft Backup", size=10.2, fill=C_GREEN, weight="700"))
-    out.append(svg_text(40, 193, "+ State size (|A|+1)|S|; a_{t-1} is known (0 entropy!)", size=9.3, fill=FG))
-    out.append(svg_text(40, 210, "+ Step cost: (1/beta) D_KL(pi_t(.|b_t,a_{t-1}) || q_0)", size=9.3, fill=FG))
-    out.append(svg_text(40, 229, "+ Exact override law (sticky p_stay vs p_switch):", size=9.3, fill=C_YELLOW))
-    out.append(svg_text(40, 248, "  EVSI + Delta V > (1/beta) ln(p_stay / p_switch)", size=9.6, fill=C_YELLOW, weight="700"))
+    out.append(svg_rich(40, 174, "Closed-Loop KL Habit: (s_{t}, a_{t−1}) + Soft Backup", size=10.2, fill=C_GREEN, weight="700"))
+    out.append(svg_rich(40, 193, "+ State size (|A|+1)|S|, known a_{t−1} (0 entropy)", size=9.3, fill=FG))
+    out.append(svg_rich(40, 210, "+ Step cost: (1/β) D_{KL}(π_{t}(·|b_{t}, a_{t−1}) || q_{0})", size=9.3, fill=FG))
+    out.append(svg_rich(40, 229, "+ Detour beats habit (p_{stay} vs. p_{switch}) when:", size=9.3, fill=C_YELLOW))
+    out.append(svg_rich(40, 248, "  r − 2c > (1/β) ln(p_{stay} / p_{switch})", size=9.6, fill=C_YELLOW, weight="700"))
 
     # Panel B: Exact analytical curves for the 4 finite-beta backups on Task A (r = 1.5, c = 0.1)
     betas = np.linspace(0.25, 8.0, 80)
@@ -709,8 +709,7 @@ def build_fig2_1():
         w_r = np.exp(-b * np.array([0.0, 0.1, 0.1, -1.3]))
         p_root.append(w_r[3] / w_r.sum())
 
-        # 2. SI Boltzmann average recursion: stage-2 Q_cue = [0, 0, -1.4, 1.6] (stay at cue=0, cue=0, reward=-1.4, shock=1.6)
-        # Wait: in T-maze envs.py, at cue: stay=0, cue=0, left=-1.4/1.6, right=1.6/-1.4
+        # 2. SI Boltzmann average recursion: stage-2 Q_cue = [0, -1.4, 1.6, 0]
         q_cue2 = np.array([0.0, -1.4, 1.6, 0.0])
         sig_cue2 = np.exp(-b * q_cue2); sig_cue2 /= sig_cue2.sum()
         v_si_cue = float(sig_cue2 @ q_cue2)
@@ -726,13 +725,9 @@ def build_fig2_1():
         w_sm = np.exp(-b * np.array([v_sm_ctr, 0.1, 0.1, 0.1 + v_sm_cue]))
         p_soft.append(w_sm[3] / w_sm.sum())
 
-        # 4. Tree-level Gibbs (2 equally likely observations at cue: P(o1)=0.5 each -> power 1 instead of 0.5 inside sum!)
-        # Product over 2 observations at cue: (mean_a exp(-b * 0.5 * q_cue2))^2
+        # 4. Tree-level Gibbs (2 equally likely observations at cue: P(o1)=0.5 each)
         z_tree_cue = math.exp(-b * 0.1) * (float(np.exp(-b * 0.5 * q_cue2).mean()) ** 2)
-        z_tree_ctr = float(np.exp(-b * q_ctr2).mean())  # 1 deterministic observation at centre
-        z_tree_arm = math.exp(-b * 0.1) * (float(np.exp(-b * 0.5 * np.array([-1.5, 1.5])).mean()) ** 0)  # absorbing: 4 zero-cost actions, V=+-1.5 -> E[V]=0!
-        # Wait: in absorbing arm, P(cheese)=0.5, P(shock)=0.5, g(cheese, a1)=-1.5, g(shock, a1)=+1.5 for all 4 a1:
-        # prod_{o1} (mean_{a1} exp(-b * 0.5 * V(o1))) = exp(+0.75 b) * exp(-0.75 b) = 1.0!
+        z_tree_ctr = float(np.exp(-b * q_ctr2).mean())
         z_all = np.array([z_tree_ctr, math.exp(-b * 0.1), math.exp(-b * 0.1), z_tree_cue])
         p_tree.append(z_all[3] / z_all.sum())
 
@@ -740,19 +735,19 @@ def build_fig2_1():
     ax.grid_and_ticks(
         [(0, "0"), (2, "2"), (4, "4"), (6, "6"), (8, "8")],
         [(0.25, "25%"), (0.50, "50%"), (0.75, "75%"), (1.0, "100%")],
-        xlabel="Inverse temperature / precision beta",
+        xlabel="Deliberative precision β",
         ylabel="P(first action = Cue)",
-        title="(B) Four Finite-Beta Constructions",
-        subtitle="T-maze (r = 1.5); agree only as beta -> inf"
+        title="(B) Four Finite-β Policy Rules",
+        subtitle="T-maze (r = 1.5, c = 0.1), agree only as β → ∞"
     )
     ax.line(betas, p_root, C_ORANGE, width=2.0, dash="6,3", marker="square", mark_every=16)
-    ax.line(betas, p_si, C_BLUE, width=2.0, dash="4,2", marker="triangle", mark_every=16)
+    ax.line(betas, p_si, C_BLUE, width=2.0, dash="6,2,1.5,2", marker="triangle", mark_every=16)
     ax.line(betas, p_soft, C_YELLOW, width=2.4, dash="", marker="circle", mark_every=16)
     ax.line(betas, p_tree, C_PURPLE, width=2.0, dash="2,3", marker="diamond", mark_every=16)
 
     ax.legend(532, 168, [
         ("Root softmax on Q*", C_ORANGE, "6,3", "square"),
-        ("SI Boltzmann avg", C_BLUE, "4,2", "triangle"),
+        ("SI Boltzmann avg", C_BLUE, "6,2,1.5,2", "triangle"),
         ("Soft-min KL (exact)", C_YELLOW, "", "circle"),
         ("Whole-tree Gibbs", C_PURPLE, "2,3", "diamond"),
     ], box_w=214)
@@ -783,31 +778,31 @@ def build_fig2_2(habits: dict):
     ax1.grid_and_ticks(
         xticks,
         [(0.0, "0%"), (0.25, "25%"), (0.50, "50%"), (0.75, "75%"), (1.0, "100%")],
-        xlabel="Deliberative control authority beta (log scale)",
-        ylabel="Reads cue first",
+        xlabel="Deliberative precision β (log scale)",
+        ylabel="Visits cue first",
         title="(A) Epistemic Detour Rate vs. Habit",
-        subtitle="Sticky prior p(repeat) = 0.70, 4,000 episodes"
+        subtitle="Sticky prior p_{stay} = 0.70, 4,000 episodes"
     )
 
     ax2 = Axes(out, 444, 46, 312, 214, (math.log10(0.45), math.log10(22.0)), (-0.15, 1.42))
     ax2.grid_and_ticks(
         xticks,
         [(0.0, "0.0"), (0.5, "+0.5"), (1.0, "+1.0"), (1.3, "+1.3")],
-        xlabel="Deliberative control authority beta (log scale)",
+        xlabel="Deliberative precision β (log scale)",
         ylabel="Mean episode return (nats)",
         title="(B) Realized Net Return (nats)",
-        subtitle="Threshold beta* = ln(0.7 / 0.1) / 1.3 = 1.50"
+        subtitle="Threshold β* = ln(0.7 / 0.1) / 1.3 = 1.50"
     )
 
     for ax in (ax1, ax2):
         px = ax.sx(lb_star)
         out.append(f'  <line x1="{px:.1f}" y1="{ax.y0:.1f}" x2="{px:.1f}" y2="{ax.y0 + ax.h:.1f}" '
                    f'stroke="{C_GREEN}" stroke-width="1.7" stroke-dasharray="4,3"/>')
-    out.append(svg_text(ax1.sx(lb_star) - 5, ax1.y0 + 16, "beta* = 1.50", size=9.2, fill=C_GREEN, anchor="end", weight="700"))
+    out.append(svg_text(ax1.sx(lb_star) - 5, ax1.y0 + 16, "β* = 1.50", size=9.2, fill=C_GREEN, anchor="end", weight="700"))
 
     variants = [
-        ("soft_uniform", "Soft backup, uniform", C_BLUE, "5,3", "square"),
-        ("soft_sticky", "Soft backup, habit", C_YELLOW, "", "circle"),
+        ("soft_uniform", "Soft-min KL, uniform", C_BLUE, "5,3", "square"),
+        ("soft_sticky", "Soft-min KL, habit", C_YELLOW, "", "circle"),
         ("hard_sticky", "Deterministic, habit", C_ORANGE, "2,3", "triangle"),
     ]
     for key, lbl, col, dash, mk in variants:
@@ -819,7 +814,7 @@ def build_fig2_2(habits: dict):
         ax1.line(lb, cue_m, col, width=2.2, dash=dash, marker=mk, mark_every=1)
         ax2.line(lb, ret_m, col, width=2.2, dash=dash, marker=mk, mark_every=1)
 
-    ax2.legend(552, 184, [(lbl, col, dash, mk) for _, lbl, col, dash, mk in variants], box_w=196)
+    ax2.legend(576, 190, [(lbl, col, dash, mk) for _, lbl, col, dash, mk in variants], box_w=174)
 
     out.append("</svg>\n")
     (OUT_DIR / "fig2_2_habits_vs_detour.svg").write_text("\n".join(out))
@@ -833,30 +828,16 @@ def build_fig3_1():
     out = svg_open(
         w, h,
         "Belief-Space Curvature: Why Sum-Product Penalizes Information While Min-Cost Rewards It",
-        "Panel A plots the T-maze open-loop sum-product free energy F(b) = -ln(b . z) (convex in belief b, so "
-        "averaging over observations raises free energy) alongside the closed-loop Bellman cost-to-go J*(b) "
-        "(concave in b, so observations lower expected cost by 1.30 nats). Panel B shows how QMDP and PBVI "
-        "alpha-vector leaves bracket J*_k(b) beneath a shallow belief tree."
+        "Panel A plots the T-maze open-loop sum-product free energy F_{L,L}(b) = -ln(b^T z_{L,L}) (convex in belief b, "
+        "so averaging over observations raises free energy) alongside the open-loop cost-to-go J_OL(b) and closed-loop "
+        "Bellman cost-to-go J*(b) (concave in b, so observations lower expected cost to -1.30 nats). Panel B shows how "
+        "QMDP and PBVI alpha-vector leaves bracket J*_k(b) beneath a shallow belief tree."
     )
 
     qs = np.linspace(0.0, 1.0, 201)
-    # Sum-product desirability z at horizon 2 from centre: best gamble sequence (Left, Left) vs all 16 sequences
-    # Let's plot exact F_arm(q) = 0.1 - ln(q * e^1.5 + (1-q) * e^-1.5) for sequence (Left, Left): strictly CONVEX!
     f_left_seq = 0.1 - np.log(qs * math.exp(1.5) + (1.0 - qs) * math.exp(-1.5))
-    # And action-averaged free energy F_avg(q) = -ln(b . z_2):
-    # At ctx=0 (Left rewarded): 16 sequences: 4 Stay->[Stay(0), L(-1.4), R(1.6), C(0.1)], 4 L->(-1.4 each), 4 R->(1.6 each), 4 C->[C(0.1), Stay(0.1), L(-1.3), R(1.7)]
-    z_ctx0 = (
-        (1.0 + math.exp(1.4) + math.exp(-1.6) + math.exp(-0.1))
-        + 4.0 * math.exp(1.4)
-        + 4.0 * math.exp(-1.6)
-        + (2.0 * math.exp(-0.1) + math.exp(1.3) + math.exp(-1.7))
-    ) / 16.0
-    # By symmetry z_ctx1 == z_ctx0 at prior! Wait: for a specific action sequence (Left, Left), z(ctx=0)=e^{1.4}, z(ctx=1)=e^{-1.6}:
-    # F_{(L,L)}(q) = -ln(q e^{1.4} + (1-q) e^{-1.6}) is strictly CONVEX in q!
-    # Meanwhile, open-loop expected cost J_OL(q) = min(0, 1.6 - 3q, -1.4 + 3q) is CONCAVE in q,
-    # and closed-loop J*(q) after reading the cue drops along the secant chord to -1.30 at q = 0.5!
     j_ol = np.minimum(0.0, np.minimum(1.6 - 3.0 * qs, -1.4 + 3.0 * qs))
-    j_cl_chord = np.full_like(qs, -1.30)  # E_o[J_1(b_o)] + 0.1 = 0.1 - 1.4 = -1.30 across all q!
+    j_cl_chord = np.full_like(qs, -1.30)
 
     ax1 = Axes(out, 60, 46, 320, 216, (0.0, 1.0), (-1.55, 1.65))
     ax1.grid_and_ticks(
@@ -864,39 +845,39 @@ def build_fig3_1():
         [(-1.3, "-1.3"), (-0.75, "-0.75"), (0.0, "0.0"), (0.8, "+0.8"), (1.5, "+1.5")],
         xlabel="Belief b = P(Left arm rewarded)",
         ylabel="Objective value (nats, lower = better)",
-        title="(A) Convex -ln Z vs. Concave Bellman J",
+        title="(A) Convex −ln Z vs. Concave Bellman J",
         subtitle="Jensen's inequality reverses sign with curvature"
     )
     ax1.line(qs, f_left_seq, C_RED, width=2.2, dash="6,3")
-    ax1.line(qs, j_ol, C_BLUE, width=2.2, dash="4,2")
+    ax1.line(qs, j_ol, C_BLUE, width=2.2, dash="6,2,1.5,2")
     ax1.line(qs, j_cl_chord, C_YELLOW, width=2.5)
-    # Show secant chord of F_{(L,L)} from q=0 (1.6) to q=1 (-1.4): midpoint at q=0.5 is +0.10 > F_{(L,L)}(0.5) = -0.755!
-    ax1.line([0.0, 1.0], [1.6, -1.4], C_RED, width=1.2, dash="2,3")
+    ax1.line([0.0, 1.0], [1.6, -1.4], C_RED, width=1.4, dash="2,3")
     x5 = ax1.sx(0.5)
     out.append(marker_svg(x5, ax1.sy(-0.755), "triangle", C_RED, r=3.8))
     out.append(marker_svg(x5, ax1.sy(0.0), "square", C_BLUE, r=3.8))
     out.append(marker_svg(x5, ax1.sy(-1.30), "circle", C_YELLOW, r=4.0))
-    out.append(svg_text(ax1.sx(0.47), ax1.sy(-0.92), "-ln Z(L,L) = -0.76 (gamble)", size=9.0, fill=C_RED, anchor="end"))
-    out.append(svg_text(ax1.sx(0.50), ax1.sy(0.18), "Open-loop J_OL = 0.00", size=9.0, fill=C_BLUE, anchor="middle"))
-    out.append(svg_text(ax1.sx(0.04), ax1.sy(-1.18), "Closed-loop Cue = -1.30 (dual effect)", size=9.1, fill=C_YELLOW, weight="700"))
+    out.append(svg_rich(ax1.sx(0.30), ax1.sy(0.98), "Posterior avg (+0.10 at 0.5)", size=8.8, fill=C_RED))
+    out.append(f'  <rect x="{ax1.sx(0.03):.1f}" y="{ax1.sy(-0.92) - 10:.1f}" width="142" height="14" fill="{BG_PLOT}" fill-opacity="0.90"/>')
+    out.append(svg_rich(ax1.sx(0.46), ax1.sy(-0.92), "F_{L,L}(0.5) = −0.76 (gamble)", size=8.9, fill=C_RED, anchor="end"))
+    out.append(svg_rich(ax1.sx(0.53), ax1.sy(0.18), "Open-loop J_{OL}(0.5) = 0.00", size=8.9, fill=C_BLUE))
+    out.append(svg_rich(ax1.sx(0.04), ax1.sy(-1.18), "Closed-loop Cue = −1.30 (dual effect)", size=9.1, fill=C_YELLOW, weight="700"))
 
     # Panel B: Sandwiching J*_k(b) between QMDP lower bound and PBVI alpha-vector upper bound
     out.append(f'  <rect x="412" y="46" width="348" height="216" fill="{BG_PLOT}" stroke="{GRID}" stroke-width="1"/>')
-    out.append(svg_text(412, 24, "(B) Sandwiching J*_k(b) at Belief-Tree Leaves", size=11.5, fill=C_YELLOW, weight="700"))
+    out.append(svg_rich(412, 24, "(B) Bracketing J*_{k}(b) at Belief-Tree Leaves", size=11.5, fill=C_YELLOW, weight="700"))
     out.append(svg_text(412, 38, "Depth-d online lookahead + offline value bounds", size=9.5, fill=MUTED))
 
-    # Draw sandwich boxes & inequalities
     out.append(f'  <rect x="428" y="62" width="316" height="52" fill="{BG_BOX}" stroke="{C_PURPLE}" stroke-width="1.4"/>')
-    out.append(svg_text(438, 80, "Upper Bound: PBVI alpha-vectors Gamma_k", size=10.0, fill=C_PURPLE, weight="700"))
-    out.append(svg_text(438, 99, "J_PBVI(b) = min_{alpha in Gamma_k} (alpha . b) >= J*_k(b)", size=9.2, fill=FG))
+    out.append(svg_rich(438, 80, "Upper Bound: PBVI α-vectors Γ_{k}", size=10.0, fill=C_PURPLE, weight="700"))
+    out.append(svg_rich(438, 99, "J_{PBVI}(b) = min_{α ∈ Γ} (b^{⊤}α) ≥ J*_{k}(b)", size=9.2, fill=FG))
 
     out.append(f'  <rect x="428" y="126" width="316" height="54" fill="{BG_CARD}" stroke="{C_YELLOW}" stroke-width="1.8"/>')
-    out.append(svg_text(438, 145, "Exact Optimum: Depth-d Tree + Leaf", size=10.2, fill=C_YELLOW, weight="700"))
-    out.append(svg_text(438, 165, "Q^d_k(b,a) = c(b,a) + sum_o P(o|b,a) J^{d-1}_{k-1}(b_{a,o})", size=9.1, fill=FG))
+    out.append(svg_text(438, 145, "Online Planner: Depth-d Tree + Leaf", size=10.2, fill=C_YELLOW, weight="700"))
+    out.append(svg_rich(438, 165, "Q^{d}_{k}(b, a) = c̄_{k}(b, a) + ∑_{o} P(o | b, a) J^{d−1}_{k−1}(b_{a,o})", size=9.1, fill=FG))
 
     out.append(f'  <rect x="428" y="192" width="316" height="54" fill="{BG_BOX}" stroke="{C_BLUE}" stroke-width="1.4"/>')
     out.append(svg_text(438, 210, "Lower Bound: State Backward Pass (QMDP)", size=10.0, fill=C_BLUE, weight="700"))
-    out.append(svg_text(438, 229, "J_QMDP(b) = min_a (b . Q_k(:,a)) <= J*_k(b) [optimistic]", size=9.2, fill=FG))
+    out.append(svg_rich(438, 229, "J_{QMDP}(b) = min_{a} (b^{⊤}Q_{k}(·, a)) ≤ J*_{k}(b)  [optimistic]", size=9.2, fill=FG))
 
     out.append("</svg>\n")
     (OUT_DIR / "fig3_1_curvature_and_semirings.svg").write_text("\n".join(out))
@@ -912,14 +893,14 @@ def build_fig3_2(solvers: dict):
         "Tractable Closed-Loop Solvers: Cost Optimality and Decision Latency vs. Cue Distance",
         "Empirical benchmark from results/solvers.json on T-mazes with unreliable cue (p = 0.75, sample cost 0.05) "
         "at corridor distances 1..5 (horizons 5..9): (A) Mean episode cost compared against exact full-tree optimum "
-        "and QMDP lower bound; (B) Median compiled online decision latency in milliseconds (log scale)."
+        "and QMDP lower bound; (B) Online decision timing in milliseconds (log scale)."
     )
     dists = [1, 2, 3, 4, 5]
     by_d = solvers["by_distance"]
 
     ax1 = Axes(out, 62, 46, 308, 212, (0.8, 5.2), (-1.25, 0.12))
     ax1.grid_and_ticks(
-        [(d, f"d={d}\n(H={d+4})" if False else f"{d}") for d in dists],
+        [(d, f"{d}") for d in dists],
         [(-1.2, "-1.2"), (-0.8, "-0.8"), (-0.4, "-0.4"), (0.0, "0.0")],
         xlabel="Cue corridor distance d (horizon H = d + 4)",
         ylabel="Mean episode cost (nats, lower = better)",
@@ -942,23 +923,24 @@ def build_fig3_2(solvers: dict):
         ax1.line(dists, ys, col, width=2.1, dash=dash, marker=mk, mark_every=1)
     out.append(svg_text(ax1.sx(3.1), ax1.sy(-1.14), "Exact full-tree optimum", size=9.2, fill=C_GREEN, weight="700"))
 
+    pbvi_ms_h9 = by_d["5"]["solvers"]["point_based"]["decision_ms"]
     # Panel B: Log10 decision latency (ms)
-    ax2 = Axes(out, 448, 46, 308, 212, (0.8, 5.2), (0.002, 15000.0), ylog=True)
+    ax2 = Axes(out, 448, 46, 308, 212, (0.8, 5.2), (0.002, 4500.0), ylog=True)
     ax2.grid_and_ticks(
         [(d, f"{d} (H={d+4})") for d in dists],
-        [(0.003, "0.003"), (0.03, "0.03"), (0.3, "0.3"), (10.0, "10"), (1000.0, "1,000"), (10000.0, "10,000")],
+        [(0.003, "0.003"), (0.03, "0.03"), (0.3, "0.3"), (10.0, "10"), (300.0, "300"), (2500.0, "2,500")],
         xlabel="Cue distance d (planning horizon H)",
         ylabel="Time per decision (ms, log scale)",
-        title="(B) Online Decision Latency (ms)",
-        subtitle="Full tree grows as 8^(H-1); PBVI stays < 0.06 ms"
+        title="(B) Compiled Decision Latency (ms)",
+        subtitle=f"Full tree grows as 8^{{H−1}}; PBVI stays ≤ {pbvi_ms_h9:.2f} ms"
     )
-    exact_ms = [1e3 * by_d[str(d)]["exact_seconds_including_compile"] for d in dists]
-    ax2.line(dists, exact_ms, C_GREEN, width=2.3, dash="6,3", marker="triangle", mark_every=1)
+    exact_ms = [by_d[str(d)]["exact_decision_ms"] for d in dists]
+    ax2.line(dists, exact_ms, C_GREEN, width=2.4, dash="6,3")
     for key, _, col, dash, mk in series:
         ms = [by_d[str(d)]["solvers"][key]["decision_ms"] for d in dists]
         ax2.line(dists, ms, col, width=2.1, dash=dash, marker=mk, mark_every=1)
-    out.append(svg_text(ax2.sx(4.78), ax2.sy(9988) + 5, "10.0 s!", size=9.4, fill=C_GREEN, anchor="end", weight="700"))
-    out.append(svg_text(ax2.sx(4.95), ax2.sy(0.060) - 9, "0.06 ms (PBVI)", size=9.2, fill=C_YELLOW, anchor="end", weight="700"))
+    out.append(svg_text(ax2.sx(4.82), ax2.sy(exact_ms[-1]) + 4, f"{exact_ms[-1] / 1e3:.2f} s (full tree)", size=8.8, fill=C_GREEN, anchor="end", weight="700"))
+    out.append(svg_text(ax2.sx(4.95), ax2.sy(pbvi_ms_h9) - 9, f"{pbvi_ms_h9:.2f} ms (PBVI)", size=9.2, fill=C_YELLOW, anchor="end", weight="700"))
 
     # Shared bottom legend
     lx, ly = 62, 322

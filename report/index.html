@@ -512,7 +512,7 @@ window.MathJax = {
 </table>
 </div>
 
-<p>The package has 68 tests, each written before the code it covers. Their oracles are hand-derived values and a plain numpy recursion over the belief tree.</p>
+<p>The package has 71 tests, each written before the code it covers. Their oracles are hand-derived values and a plain numpy recursion over the belief tree.</p>
 
 <h2 id="experiments">5. Experiments</h2>
 
@@ -642,13 +642,13 @@ window.MathJax = {
 <table class="minw">
   <thead><tr><th>Solver</th><th class="num">Time per decision</th><th>Work before the episode</th></tr></thead>
   <tbody>
-    <tr><th>State-level backward message (QMDP)</th><td class="num">0.003 to 0.005 ms</td><td>one backward pass</td></tr>
-    <tr><th>Closed loop, depth 1</th><td class="num">0.009 to 0.018 ms</td><td>one backward pass</td></tr>
-    <tr><th>Closed loop, depth 2</th><td class="num">0.015 to 0.027 ms</td><td>one backward pass</td></tr>
-    <tr><th>Closed loop, depth 3</th><td class="num">0.054 to 0.082 ms</td><td>one backward pass</td></tr>
-    <tr><th>Closed loop, depth 4</th><td class="num">0.253 to 0.773 ms</td><td>one backward pass</td></tr>
-    <tr><th>Closed loop, point-based leaves</th><td class="num">0.031 to 0.060 ms</td><td>5 to 11 s, four rounds of 512 simulated episodes</td></tr>
-    <tr><th>Full tree</th><td class="num">0.2 s at 5 actions, 10 s at 9</td><td>one backward pass</td></tr>
+    <tr><th>State-level backward message (QMDP)</th><td class="num">0.003 ms</td><td>one backward pass</td></tr>
+    <tr><th>Closed loop, depth 1</th><td class="num">0.009 to 0.027 ms</td><td>one backward pass</td></tr>
+    <tr><th>Closed loop, depth 2</th><td class="num">0.020 to 0.030 ms</td><td>one backward pass</td></tr>
+    <tr><th>Closed loop, depth 3</th><td class="num">0.058 to 0.101 ms</td><td>one backward pass</td></tr>
+    <tr><th>Closed loop, depth 4</th><td class="num">0.302 to 1.057 ms</td><td>one backward pass</td></tr>
+    <tr><th>Closed loop, point-based leaves</th><td class="num">0.036 to 0.070 ms</td><td>6 to 14 s, four rounds of 512 simulated episodes</td></tr>
+    <tr><th>Full tree</th><td class="num">0.3 s at 5 actions, 3 s at 9</td><td>one backward pass</td></tr>
   </tbody>
 </table>
 </div>

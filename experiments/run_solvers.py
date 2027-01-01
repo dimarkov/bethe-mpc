@@ -22,16 +22,24 @@ results = {"reward": REWARD, "move_cost": MOVE, "validity": VALIDITY, "sample_co
            "by_distance": {}}
 
 
-def exact_value(m, horizon):
-    """Optimal expected cost from the prior, one first action at a time to bound memory."""
+def exact_tree_planner(m, horizon):
+    """Compiled full-depth belief-tree planner, mapping root branches sequentially to bound memory."""
     leaf = qmdp_leaf(backward_values(m, horizon))
-    pred, p_obs, post = branch(m, m.prior)
-    q = np.array(m.prior @ m.action_cost + pred @ arrival_cost(m, horizon))
-    subtree = jax.jit(lambda b: jnp.min(tree_values(m, b, horizon - 1, horizon - 1, leaf, max_obs=2)))
-    t0 = time.perf_counter()
-    for a, o in zip(*np.nonzero(np.asarray(p_obs))):
-        q[a] += float(p_obs[a, o]) * float(subtree(post[a, o]))
-    return float(q.min()), time.perf_counter() - t0
+
+    def values(belief, k):
+        pred, p_obs, post = branch(m, belief)
+        q0 = belief @ m.action_cost + pred @ arrival_cost(m, k)
+        p2, idx = jax.lax.top_k(p_obs, 2)
+        b2 = jnp.take_along_axis(post, idx[..., None], axis=1)
+
+        def obs_branch(bo):
+            p_o, b_o = bo
+            return jnp.where(p_o > 0, p_o * jnp.min(tree_values(m, b_o, k - 1, k - 1, leaf, max_obs=2)), 0.0)
+
+        flat_v = jax.lax.map(obs_branch, (p2.reshape(-1), b2.reshape(-1, belief.shape[0])))
+        return q0 + flat_v.reshape(p2.shape).sum(-1)
+
+    return values
 
 
 for distance in (1, 2, 3, 4, 5):
@@ -40,8 +48,14 @@ for distance in (1, 2, 3, 4, 5):
     cue_cell = FIRST_CUE_CELL + distance - 1
     row = {"horizon": horizon, "states": int(m.prior.shape[0]), "observations": int(m.lik.shape[0]), "solvers": {}}
 
-    optimum, seconds = exact_value(m, horizon)
-    row["exact_value"], row["exact_seconds_including_compile"] = optimum, seconds
+    full_planner = exact_tree_planner(m, horizon)
+    t0 = time.perf_counter()
+    optimum = float(jnp.min(jax.jit(lambda b: full_planner(b, horizon))(m.prior)))
+    seconds = time.perf_counter() - t0
+    exact_ms = common.decision_time_ms(full_planner, m.prior, horizon, repeats=15 if distance < 5 else 7)
+    row["exact_value"] = optimum
+    row["exact_seconds_including_compile"] = seconds
+    row["exact_decision_ms"] = exact_ms
 
     row["point_based_by_rounds"] = {}
     for rounds in (2, 4):  # rounds of belief collection; the last one is used for the episodes below
